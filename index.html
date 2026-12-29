@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reservierung — Mặt bằng chuẩn v14</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Reservierung — Raumplan v16</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -24,27 +24,29 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      -webkit-tap-highlight-color: transparent;
     }
     header {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
-    h1 { font-size: 16px; margin: 0; }
+    h1 { font-size: 15px; margin: 0; }
     .sub { font-size: 12px; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button, select, input {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 11px;
+      padding: 7px 10px;
       font-size: 13px;
+      min-height: 36px;
     }
     button { cursor: pointer; }
     button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
@@ -53,12 +55,13 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 370px;
-      gap: 14px;
-      padding: 14px;
-      min-height: calc(100vh - 64px);
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 12px;
+      padding: 12px;
+      min-height: calc(100vh - 60px);
+      align-items: start;
     }
-    @media (max-width: 980px) {
+    @media (max-width: 1120px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -69,8 +72,8 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
     }
     .toolbar-row {
       display: flex;
@@ -82,7 +85,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     @media (max-width: 640px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
@@ -91,23 +94,35 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 8px 12px;
     }
     .stat .k { font-size: 11px; color: var(--muted); }
-    .stat .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .stat .v { font-size: 19px; font-weight: 700; margin-top: 2px; }
 
     .canvas-wrap {
       position: relative;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      overflow: auto;
-      height: 750px;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 1040 / 720;
+      max-height: 76vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .floor-scaler {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
     .floor {
       position: relative;
       width: 1040px;
       height: 720px;
+      transform-origin: top left;
       background-image:
         linear-gradient(to right, rgba(148,163,184,.08) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(148,163,184,.08) 1px, transparent 1px);
@@ -161,13 +176,13 @@
     .resize-handle {
       display: none;
       position: absolute;
-      right: -5px;
-      bottom: -5px;
-      width: 12px;
-      height: 12px;
+      right: -6px;
+      bottom: -6px;
+      width: 16px;
+      height: 16px;
       background: var(--accent);
       border: 2px solid #0f172a;
-      border-radius: 3px;
+      border-radius: 4px;
       cursor: nwse-resize;
     }
     body.edit-mode .zone-node.selected .resize-handle {
@@ -213,23 +228,26 @@
       flex-wrap: wrap;
       gap: 12px;
       font-size: 12px;
-      margin-top: 10px;
+      margin-top: 8px;
       color: var(--muted);
+      align-items: center;
+      justify-content: space-between;
     }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
 
-    .side { display: flex; flex-direction: column; gap: 12px; }
+    .side { display: flex; flex-direction: column; gap: 10px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
     }
-    .card h2 { font-size: 14px; margin: 0 0 10px; }
+    .card h2 { font-size: 14px; margin: 0 0 8px; }
     .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
     .form-row > * { flex: 1; min-width: 0; }
     .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .preset-row button { padding: 5px 8px; font-size: 11px; }
+    .preset-row button { padding: 6px 8px; font-size: 11px; min-height: 32px; }
     .picked-box {
       border: 1px dashed #38bdf8;
       background: var(--panel-2);
@@ -243,7 +261,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
-      max-height: 124px;
+      max-height: 132px;
       overflow: auto;
       padding: 6px;
       border: 1px solid var(--border);
@@ -252,13 +270,14 @@
       margin-bottom: 8px;
     }
     .chip {
-      padding: 4px 8px;
+      padding: 5px 8px;
       font-size: 11px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #1e293b;
       color: #f8fafc;
       cursor: pointer;
+      min-height: 30px;
     }
     .chip.picked { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
     .chip.busy { opacity: .45; }
@@ -272,21 +291,21 @@
     }
     .booking-top { display: flex; justify-content: space-between; font-weight: 700; }
     .booking-actions { display: flex; gap: 6px; margin-top: 6px; }
-    .booking-actions button { padding: 4px 8px; font-size: 11px; }
+    .booking-actions button { padding: 4px 8px; font-size: 11px; min-height: 30px; }
     .msg { font-size: 12px; color: #7dd3fc; min-height: 20px; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Reservierung — Mặt bằng chuẩn v14 (Ca Trưa &amp; Ca Tối)</h1>
-      <div class="sub">Danh sách đặt bàn bên phải xếp sớm → muộn (trên xuống dưới) • Bấm bàn trên map để chọn tổ hợp</div>
+      <h1>Reservierung — Raumplan v16</h1>
+      <div class="sub">Automatische Skalierung für Desktop &amp; iPad • Reservierungen rechts sortiert (früh → spät)</div>
     </div>
     <div class="controls">
-      <button id="btnShiftLunch" onclick="setShift('lunch')">Ca Trưa (11:30–14:00)</button>
-      <button id="btnShiftDinner" class="active" onclick="setShift('dinner')">Ca Tối (17:00–22:00)</button>
-      <button id="btnEdit" onclick="toggleEdit()">Chỉnh sửa sơ đồ</button>
-      <button onclick="resetLayout()">Khôi phục sơ đồ gốc</button>
+      <button id="btnShiftLunch" onclick="setShift('lunch')">Mittag (11:30–14:00)</button>
+      <button id="btnShiftDinner" class="active" onclick="setShift('dinner')">Abend (17:00–22:00)</button>
+      <button id="btnEdit" onclick="toggleEdit()">Plan bearbeiten</button>
+      <button onclick="resetLayout()">Standard wiederherstellen</button>
     </div>
   </header>
 
@@ -294,101 +313,107 @@
     <main>
       <div class="toolbar">
         <div class="toolbar-row">
-          <span class="sub" id="shiftLabel">Đang xem: <b>Ca Tối (17:00–22:00)</b></span>
-          <span class="sub" id="editHint">• Bấm vào bàn trên map để thêm/bỏ khỏi tổ hợp.</span>
+          <span class="sub" id="shiftLabel">Ansicht: <b>Abend (17:00–22:00)</b></span>
+          <span class="sub" id="editHint">• Tisch antippen, um ihn zur Auswahl hinzuzufügen/zu entfernen.</span>
         </div>
 
         <div id="editTools" style="display:none; flex-direction:column; gap:8px;">
           <div class="toolbar-row">
-            <strong style="font-size:12px;">Bàn:</strong>
-            <input id="newLabel" placeholder="Số bàn (vd: K3)" style="width:110px;" />
+            <strong style="font-size:12px;">Tisch:</strong>
+            <input id="newLabel" placeholder="Tischnr. (z. B. K3)" style="width:125px;" />
             <select id="newSeats">
-              <option value="2">Bàn 2 (vuông)</option>
-              <option value="4">Bàn 4 (chữ nhật)</option>
+              <option value="2">2er-Tisch (quadratisch)</option>
+              <option value="4">4er-Tisch (rechteckig)</option>
             </select>
-            <button class="primary" onclick="addTable()">+ Thêm bàn</button>
-            <button onclick="renameSelectedTable()">Đổi tên bàn chọn</button>
-            <button class="danger" onclick="deleteSelectedTable()">Xóa bàn đang chọn</button>
+            <button class="primary" onclick="addTable()">+ Tisch hinzufügen</button>
+            <button onclick="renameSelectedTable()">Umbenennen</button>
+            <button class="danger" onclick="deleteSelectedTable()">Tisch löschen</button>
           </div>
 
           <div class="toolbar-row">
-            <strong style="font-size:12px;">Khu vực:</strong>
-            <input id="zoneLabel" placeholder="Tên khu mới (vd: Tường / Quầy)" style="width:170px;" />
+            <strong style="font-size:12px;">Bereich:</strong>
+            <input id="zoneLabel" placeholder="Neuer Bereichsname" style="width:160px;" />
             <select id="zoneStyle">
-              <option value="solid">Khối đặc (Bar / Toilet / Kệ)</option>
-              <option value="dashed">Khối nét đứt (Keller / Kho)</option>
-              <option value="bank">Bank / Ghế băng</option>
-              <option value="window">Cửa kính (Fenster)</option>
+              <option value="solid">Durchgezogen (Bar / WC)</option>
+              <option value="dashed">Gestrichelt (Keller / Lager)</option>
+              <option value="bank">Bank / Sitzbank</option>
+              <option value="window">Fensterfront</option>
             </select>
-            <button id="btnDrawZone" onclick="toggleDrawZone()">✏️ Vẽ khu vực bằng tay</button>
-            <button onclick="renameSelectedZone()">Đổi tên khu chọn</button>
-            <button class="danger" onclick="deleteSelectedZone()">Xóa khu đang chọn</button>
+            <button id="btnDrawZone" onclick="toggleDrawZone()">✏️ Bereich zeichnen</button>
+            <button onclick="renameSelectedZone()">Umbenennen</button>
+            <button class="danger" onclick="deleteSelectedZone()">Bereich löschen</button>
           </div>
         </div>
       </div>
 
       <div class="stats" id="stats"></div>
 
-      <div class="canvas-wrap">
-        <div class="floor" id="floor"></div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="floor-scaler" id="floorScaler">
+          <div class="floor" id="floor"></div>
+        </div>
       </div>
 
       <div class="legend">
-        <span><i class="dot" style="background:var(--free)"></i>Trống trong ca</span>
-        <span><i class="dot" style="background:var(--reserved)"></i>Đã đặt trong ca</span>
-        <span><i class="dot" style="background:var(--seated)"></i>Đang ngồi</span>
-        <span><i class="dot" style="background:#fef08a"></i>Viền vàng: Đang chọn trong tổ hợp</span>
+        <div class="legend-items">
+          <span><i class="dot" style="background:var(--free)"></i>Frei in dieser Schicht</span>
+          <span><i class="dot" style="background:var(--reserved)"></i>Reserviert</span>
+          <span><i class="dot" style="background:var(--seated)"></i>Besetzt</span>
+          <span><i class="dot" style="background:#fef08a"></i>Gelber Rand: Ausgewählt</span>
+        </div>
+        <span class="sub" id="scaleInfo">Skalierung: 100%</span>
       </div>
     </main>
 
     <aside class="side">
       <div class="card">
-        <h2>Đặt bàn &amp; Chọn bàn / tổ hợp</h2>
+        <h2>Reservierung &amp; Tischauswahl</h2>
         <div class="form-row">
-          <input id="guestName" placeholder="Tên khách (vd: Marschall)" />
+          <input id="guestName" placeholder="Gastname (z. B. Marschall)" />
           <input id="guestCount" type="number" min="1" max="60" value="14" />
         </div>
         <div class="form-row">
           <select id="bookingTime"></select>
           <select id="bookingStatus">
-            <option value="reserved">Đã đặt (Reservierung)</option>
-            <option value="seated">Khách đang ngồi (Walk-in)</option>
+            <option value="reserved">Reserviert</option>
+            <option value="seated">Sitzt bereits (Walk-in)</option>
           </select>
         </div>
 
         <div class="preset-row">
-          <button type="button" onclick="applyPreset(['4','6','7','8','K1'])">Cụm 4–8 + K1</button>
-          <button type="button" onclick="applyPreset(['9','10','11','12','13','K2'])">Cụm 9–13 + K2</button>
-          <button type="button" onclick="applyPreset(['4','6','7','8','K1','9','10','11','12','13','K2'])">Đôi 30g</button>
-          <button type="button" onclick="clearPicked()">Bỏ chọn</button>
+          <button type="button" onclick="applyPreset(['4','6','7','8','K1'])">Gruppe 4–8 + K1</button>
+          <button type="button" onclick="applyPreset(['9','10','11','12','13','K2'])">Gruppe 9–13 + K2</button>
+          <button type="button" onclick="applyPreset(['4','6','7','8','K1','9','10','11','12','13','K2'])">Kombi 30 Pers.</button>
+          <button type="button" onclick="clearPicked()">Auswahl leeren</button>
         </div>
 
-        <div class="picked-box" id="pickedSummary">Chưa chọn bàn nào. Bấm trực tiếp lên bàn trên sơ đồ hoặc chip bên dưới.</div>
+        <div class="picked-box" id="pickedSummary">Kein Tisch ausgewählt. Tippe direkt auf einen Tisch im Plan oder auf die Chips unten.</div>
         <div class="table-chip-grid" id="tableChips"></div>
 
         <div class="form-row" style="margin-bottom:0;">
-          <button class="primary" style="flex:2;" onclick="saveManualBooking()">Lưu bàn / tổ hợp đã chọn</button>
-          <button type="button" onclick="autoAssignBooking()" title="Gợi ý tự động nếu cần">Gợi ý tự động</button>
+          <button class="primary" onclick="saveManualBooking()">Auswahl speichern</button>
         </div>
         <div class="msg" id="assignMsg"></div>
       </div>
 
       <div class="card">
-        <h2>Danh sách đặt bàn trong ca (sớm → muộn)</h2>
+        <h2>Reservierungen in dieser Schicht (früh → spät)</h2>
         <div id="bookingList"></div>
       </div>
     </aside>
   </div>
 
   <script>
-    const STORAGE_KEY = 'daru_reservierung_v14';
+    const BASE_W = 1040;
+    const BASE_H = 720;
+    const STORAGE_KEY = 'daru_reservierung_v16';
     const SHIFTS = {
       lunch: {
-        label: 'Ca Trưa (11:30–14:00)',
+        label: 'Mittag (11:30–14:00)',
         slots: ['11:30','12:00','12:30','13:00','13:30','14:00']
       },
       dinner: {
-        label: 'Ca Tối (17:00–22:00)',
+        label: 'Abend (17:00–22:00)',
         slots: ['17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00']
       }
     };
@@ -396,12 +421,12 @@
     function defaultZones() {
       return [
         { id: 'z-eingang', label: 'EINGANG', style: 'solid', x: 800, y: 18, w: 192, h: 88, vertical: false },
-        { id: 'z-win-right', label: 'KÍNH DỌC QUÁN', style: 'window', x: 810, y: 118, w: 34, h: 580, vertical: true },
+        { id: 'z-win-right', label: 'FENSTERFRONT', style: 'window', x: 810, y: 118, w: 34, h: 580, vertical: true },
         { id: 'z-bank', label: 'BANK 4·6·7·8', style: 'bank', x: 112, y: 80, w: 62, h: 204, vertical: false },
         { id: 'z-theke-l', label: 'THEKE BAR', style: 'solid', x: 132, y: 326, w: 94, h: 170, vertical: false },
-        { id: 'z-toilet-l', label: 'TOILET', style: 'solid', x: 38, y: 506, w: 226, h: 42, vertical: false },
-        { id: 'z-sushi', label: 'SUSHI BAR (Trái: 33 • Phải: 32)', style: 'solid', x: 38, y: 562, w: 218, h: 116, vertical: false },
-        { id: 'z-keller', label: 'KELLER (dự phòng)', style: 'dashed', x: 420, y: 632, w: 246, h: 64, vertical: false }
+        { id: 'z-toilet-l', label: 'WC', style: 'solid', x: 38, y: 506, w: 226, h: 42, vertical: false },
+        { id: 'z-sushi', label: 'SUSHI BAR (Links: 33 • Rechts: 32)', style: 'solid', x: 38, y: 562, w: 218, h: 116, vertical: false },
+        { id: 'z-keller', label: 'KELLER (Reserve)', style: 'dashed', x: 420, y: 632, w: 246, h: 64, vertical: false }
       ];
     }
 
@@ -438,6 +463,7 @@
     }
 
     let state = loadState();
+    let currentScale = 1;
     let editMode = false;
     let drawZoneMode = false;
     let selectedTableId = null;
@@ -449,24 +475,44 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tables) && Array.isArray(parsed.zones)) return parsed;
         }
       } catch {}
-      return {
-        shift: 'dinner',
-        zones: defaultZones(),
-        tables: defaultTables(),
-        bookings: []
-      };
+      return { shift: 'dinner', zones: defaultZones(), tables: defaultTables(), bookings: [] };
     }
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
+    function updateFloorScale() {
+      const wrap = document.getElementById('canvasWrap');
+      const floor = document.getElementById('floor');
+      const scaler = document.getElementById('floorScaler');
+      if (!wrap || !floor || !scaler) return;
+      const availW = wrap.clientWidth;
+      const availH = Math.max(260, window.innerHeight * 0.74);
+      const scale = Math.min(availW / BASE_W, availH / BASE_H, 1.35);
+      currentScale = scale;
+      wrap.style.height = Math.round(BASE_H * scale) + 'px';
+      wrap.style.aspectRatio = 'auto';
+      scaler.style.width = Math.round(BASE_W * scale) + 'px';
+      scaler.style.height = Math.round(BASE_H * scale) + 'px';
+      floor.style.transform = `scale(${scale})`;
+      document.getElementById('scaleInfo').textContent = `Skalierung: ${Math.round(scale * 100)}%`;
+    }
+
+    function toFloorCoords(clientX, clientY) {
+      const rect = document.getElementById('floor').getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) / currentScale,
+        y: (clientY - rect.top) / currentScale
+      };
+    }
+
     function resetLayout() {
-      if (!confirm('Khôi phục toàn bộ sơ đồ bàn và khu vực gốc v14?')) return;
+      if (!confirm('Gesamten Raumplan (Tische & Bereiche) auf Standard zurücksetzen?')) return;
       state.zones = defaultZones();
       state.tables = defaultTables();
       selectedTableId = null;
@@ -480,7 +526,7 @@
       state.shift = shift;
       document.getElementById('btnShiftLunch').classList.toggle('active', shift === 'lunch');
       document.getElementById('btnShiftDinner').classList.toggle('active', shift === 'dinner');
-      document.getElementById('shiftLabel').innerHTML = `Đang xem: <b>${SHIFTS[shift].label}</b>`;
+      document.getElementById('shiftLabel').innerHTML = `Ansicht: <b>${SHIFTS[shift].label}</b>`;
       populateBookingTimes();
       saveState();
       renderAll();
@@ -488,8 +534,7 @@
 
     function populateBookingTimes() {
       const slots = SHIFTS[state.shift].slots;
-      const bookSel = document.getElementById('bookingTime');
-      bookSel.innerHTML = slots.slice(0, -1).map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('bookingTime').innerHTML = slots.slice(0, -1).map(t => `<option value="${t}">${t}</option>`).join('');
     }
 
     function toggleEdit() {
@@ -501,8 +546,8 @@
       document.getElementById('floor').classList.toggle('drawing', drawZoneMode);
       document.getElementById('editTools').style.display = editMode ? 'flex' : 'none';
       document.getElementById('editHint').textContent = editMode
-        ? '• Chế độ sửa: Bấm vào bàn hoặc khu để kéo, đổi cỡ (góc dưới phải), đổi tên hoặc xóa.'
-        : '• Bấm vào bàn trên map để thêm/bỏ khỏi tổ hợp.';
+        ? '• Bearbeiten: Tische/Bereiche ziehen, Größe unten rechts ändern.'
+        : '• Tisch antippen, um ihn zur Auswahl hinzuzufügen/zu entfernen.';
       renderFloor();
     }
 
@@ -511,17 +556,12 @@
       drawZoneMode = !drawZoneMode;
       document.getElementById('btnDrawZone').classList.toggle('active', drawZoneMode);
       document.getElementById('floor').classList.toggle('drawing', drawZoneMode);
-      document.getElementById('editHint').textContent = drawZoneMode
-        ? '• Kéo chuột trực tiếp trên nền lưới để vẽ khu vực mới!'
-        : '• Chế độ sửa: Bấm vào bàn hoặc khu để kéo, đổi cỡ hoặc xóa.';
     }
 
     function togglePickTable(id) {
-      if (pickedTableIds.includes(id)) {
-        pickedTableIds = pickedTableIds.filter(x => x !== id);
-      } else {
-        pickedTableIds.push(id);
-      }
+      pickedTableIds = pickedTableIds.includes(id)
+        ? pickedTableIds.filter(x => x !== id)
+        : [...pickedTableIds, id];
       renderFloor();
       renderPickedPanel();
     }
@@ -533,15 +573,12 @@
     }
 
     function applyPreset(labels) {
-      const found = labels
-        .map(lbl => state.tables.find(t => t.label === lbl))
-        .filter(Boolean);
+      const found = labels.map(lbl => state.tables.find(t => t.label === lbl)).filter(Boolean);
       const busy = found.filter(t => getTableShiftStatus(t.id) !== 'free');
       pickedTableIds = found.map(t => t.id);
-      const msg = document.getElementById('assignMsg');
-      msg.textContent = busy.length
-        ? `Đã chọn [${found.map(t => t.label).join(', ')}] — bàn đã có khách/đặt trong ca: ${busy.map(t => t.label).join(', ')}.`
-        : `Đã chọn tổ hợp [${found.map(t => t.label).join(', ')}].`;
+      document.getElementById('assignMsg').textContent = busy.length
+        ? `Ausgewählt: [${found.map(t => t.label).join(', ')}] — bereits belegt: ${busy.map(t => t.label).join(', ')}.`
+        : `Kombination ausgewählt: [${found.map(t => t.label).join(', ')}].`;
       renderFloor();
       renderPickedPanel();
     }
@@ -550,45 +587,29 @@
       const byId = Object.fromEntries(state.tables.map(t => [t.id, t]));
       const chosen = pickedTableIds.map(id => byId[id]).filter(Boolean);
       const totalSeats = chosen.reduce((s, t) => s + t.seats, 0);
-
       document.getElementById('pickedSummary').innerHTML = chosen.length
-        ? `Tổ hợp đang chọn (<b>${chosen.length} bàn</b> • <b>${totalSeats} ghế chuẩn</b>): ${chosen.map(t => `<b>${t.label}</b>`).join(', ')}`
-        : 'Chưa chọn bàn nào. Bấm trực tiếp lên bàn trên sơ đồ hoặc chip bên dưới.';
-
-      const ordered = [...state.tables].sort((a, b) => a.label.localeCompare(b.label, 'vi', { numeric: true }));
+        ? `Auswahl (<b>${chosen.length} Tische</b> • <b>${totalSeats} Plätze</b>): ${chosen.map(t => `<b>${t.label}</b>`).join(', ')}`
+        : 'Kein Tisch ausgewählt. Tippe direkt auf einen Tisch im Plan oder auf die Chips unten.';
+      const ordered = [...state.tables].sort((a, b) => a.label.localeCompare(b.label, 'de', { numeric: true }));
       document.getElementById('tableChips').innerHTML = ordered.map(t => {
         const isPicked = pickedTableIds.includes(t.id);
         const isBusy = getTableShiftStatus(t.id) !== 'free';
-        return `<button type="button" class="chip ${isPicked ? 'picked' : ''} ${isBusy ? 'busy' : ''}" onclick="togglePickTable('${t.id}')">${t.label} (${t.seats}g)</button>`;
+        return `<button type="button" class="chip ${isPicked ? 'picked' : ''} ${isBusy ? 'busy' : ''}" onclick="togglePickTable('${t.id}')">${t.label} (${t.seats}P)</button>`;
       }).join('');
     }
 
     function saveManualBooking() {
-      const name = document.getElementById('guestName').value.trim() || 'Khách';
+      const name = document.getElementById('guestName').value.trim() || 'Gast';
       const guests = Math.max(1, Math.min(60, Number(document.getElementById('guestCount').value) || 2));
       const time = document.getElementById('bookingTime').value;
       const status = document.getElementById('bookingStatus').value;
       const msg = document.getElementById('assignMsg');
-
-      if (!pickedTableIds.length) {
-        msg.textContent = 'Hãy chọn ít nhất 1 bàn hoặc tổ hợp bàn trước khi lưu.';
-        return;
-      }
-
+      if (!pickedTableIds.length) { msg.textContent = 'Bitte zuerst mindestens 1 Tisch auswählen.'; return; }
       const byId = Object.fromEntries(state.tables.map(t => [t.id, t]));
       const labels = pickedTableIds.map(id => byId[id]?.label).filter(Boolean);
-
-      state.bookings.push({
-        id: 'b-' + Date.now(),
-        shift: state.shift,
-        name,
-        guests,
-        time,
-        status,
-        tableIds: [...pickedTableIds]
-      });
+      state.bookings.push({ id: 'b-' + Date.now(), shift: state.shift, name, guests, time, status, tableIds: [...pickedTableIds] });
       saveState();
-      msg.textContent = `Đã lưu ${name} (${guests}g) lúc ${time} → [${labels.join(', ')}]`;
+      msg.textContent = `Gespeichert: ${name} (${guests} Pers.) um ${time} → [${labels.join(', ')}]`;
       pickedTableIds = [];
       renderAll();
     }
@@ -596,115 +617,58 @@
     function addTable() {
       const label = document.getElementById('newLabel').value.trim();
       const seats = Number(document.getElementById('newSeats').value);
-      if (!label) return alert('Nhập số bàn trước.');
-      if (['5', '19', '31'].includes(label) && !confirm(`Số ${label} nằm trong danh sách bỏ qua (5, 19, 31). Vẫn thêm?`)) return;
+      if (!label) return alert('Bitte zuerst eine Tischnummer eingeben.');
       const id = 't-' + Date.now();
-      state.tables.push({
-        id, label, seats, w: seats === 4 ? 96 : 48, h: 48, x: 450, y: 320, zone: 'main'
-      });
-      selectedTableId = id;
-      selectedZoneId = null;
-      saveState();
-      renderAll();
+      state.tables.push({ id, label, seats, w: seats === 4 ? 96 : 48, h: 48, x: 450, y: 320, zone: 'main' });
+      selectedTableId = id; selectedZoneId = null;
+      saveState(); renderAll();
     }
 
     function renameSelectedTable() {
       const t = state.tables.find(x => x.id === selectedTableId);
-      if (!t) return alert('Chọn 1 bàn trước.');
-      const next = prompt('Nhập tên/số bàn mới:', t.label);
-      if (next && next.trim()) {
-        t.label = next.trim();
-        saveState();
-        renderAll();
-      }
+      if (!t) return alert('Bitte zuerst einen Tisch auswählen.');
+      const next = prompt('Neue Tischnummer / neuer Name:', t.label);
+      if (next && next.trim()) { t.label = next.trim(); saveState(); renderAll(); }
     }
 
     function deleteSelectedTable() {
-      if (!selectedTableId) return alert('Chọn 1 bàn trước.');
+      if (!selectedTableId) return alert('Bitte zuerst einen Tisch auswählen.');
       state.tables = state.tables.filter(t => t.id !== selectedTableId);
       pickedTableIds = pickedTableIds.filter(id => id !== selectedTableId);
       selectedTableId = null;
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     }
 
     function renameSelectedZone() {
       const z = state.zones.find(x => x.id === selectedZoneId);
-      if (!z) return alert('Bấm chọn 1 khu vực trước.');
-      const next = prompt('Nhập tên mới cho khu vực:', z.label);
-      if (next && next.trim()) {
-        z.label = next.trim();
-        saveState();
-        renderFloor();
-      }
+      if (!z) return alert('Bitte zuerst einen Bereich auswählen.');
+      const next = prompt('Neuer Bereichsname:', z.label);
+      if (next && next.trim()) { z.label = next.trim(); saveState(); renderFloor(); }
     }
 
     function deleteSelectedZone() {
-      if (!selectedZoneId) return alert('Bấm chọn 1 khu vực trước.');
+      if (!selectedZoneId) return alert('Bitte zuerst einen Bereich auswählen.');
       state.zones = state.zones.filter(z => z.id !== selectedZoneId);
       selectedZoneId = null;
-      saveState();
-      renderFloor();
+      saveState(); renderFloor();
     }
 
     function getTableShiftStatus(tableId) {
-      const shiftBookings = state.bookings.filter(b => b.shift === state.shift && b.tableIds.includes(tableId));
-      if (!shiftBookings.length) return 'free';
-      if (shiftBookings.some(b => b.status === 'seated')) return 'seated';
-      return 'reserved';
-    }
-
-    function autoAssignBooking() {
-      const guests = Math.max(1, Math.min(60, Number(document.getElementById('guestCount').value) || 2));
-      const time = document.getElementById('bookingTime').value;
-      const msg = document.getElementById('assignMsg');
-      const isFree = (t) => getTableShiftStatus(t.id) === 'free';
-      const byLabels = (labels) => labels.map(lbl => state.tables.find(t => t.label === lbl)).filter(Boolean);
-
-      const cluster48 = byLabels(['4', '6', '7', '8']);
-      const cluster913 = byLabels(['9', '10', '11', '12', '13']);
-      const k1 = state.tables.find(t => t.label === 'K1');
-      const k2 = state.tables.find(t => t.label === 'K2');
-
-      let chosen = [];
-      if (guests === 30 && [...cluster48, k1, ...cluster913, k2].every(t => t && isFree(t))) {
-        chosen = [...cluster48, k1, ...cluster913, k2];
-      } else if (guests === 14 && [...cluster48, k1].every(t => t && isFree(t))) {
-        chosen = [...cluster48, k1];
-      } else if (guests >= 13 && guests <= 16 && [...cluster913, k2].every(t => t && isFree(t))) {
-        chosen = [...cluster913, k2];
-      } else if (guests >= 9 && guests <= 12 && cluster913.every(isFree)) {
-        chosen = cluster913;
-      } else {
-        const pool = state.tables.filter(isFree);
-        let cap = 0;
-        for (const t of pool) {
-          chosen.push(t);
-          cap += t.seats;
-          if (cap >= guests) break;
-        }
-      }
-
-      pickedTableIds = chosen.map(t => t.id);
-      msg.textContent = chosen.length
-        ? `Gợi ý chọn [${chosen.map(t => t.label).join(', ')}] lúc ${time} — bấm "Lưu bàn / tổ hợp đã chọn" để xác nhận.`
-        : `Không đủ bàn trống trong ca cho ${guests} khách.`;
-      renderFloor();
-      renderPickedPanel();
+      const items = state.bookings.filter(b => b.shift === state.shift && b.tableIds.includes(tableId));
+      if (!items.length) return 'free';
+      return items.some(b => b.status === 'seated') ? 'seated' : 'reserved';
     }
 
     function toggleSeated(id) {
       const b = state.bookings.find(x => x.id === id);
       if (!b) return;
       b.status = b.status === 'seated' ? 'reserved' : 'seated';
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     }
 
     function removeBooking(id) {
       state.bookings = state.bookings.filter(x => x.id !== id);
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     }
 
     function renderStats() {
@@ -713,12 +677,11 @@
       const freeCount = floorTables.filter(t => getTableShiftStatus(t.id) === 'free').length;
       const seatedCount = floorTables.filter(t => getTableShiftStatus(t.id) === 'seated').length;
       const reservedCount = floorTables.filter(t => getTableShiftStatus(t.id) === 'reserved').length;
-
       document.getElementById('stats').innerHTML = `
-        <div class="stat"><div class="k">Bàn trên sàn / Keller trống</div><div class="v">${floorTables.length} <span style="font-size:12px;color:var(--muted)">(+${kellerFree} K)</span></div></div>
-        <div class="stat"><div class="k">Trống trong ca</div><div class="v" style="color:#4ade80">${freeCount}</div></div>
-        <div class="stat"><div class="k">Đã đặt trong ca</div><div class="v" style="color:#c084fc">${reservedCount}</div></div>
-        <div class="stat"><div class="k">Đang ngồi</div><div class="v" style="color:#f87171">${seatedCount}</div></div>
+        <div class="stat"><div class="k">Tische im Raum / Keller</div><div class="v">${floorTables.length} <span style="font-size:12px;color:var(--muted)">(+${kellerFree} K)</span></div></div>
+        <div class="stat"><div class="k">Frei</div><div class="v" style="color:#4ade80">${freeCount}</div></div>
+        <div class="stat"><div class="k">Reserviert</div><div class="v" style="color:#c084fc">${reservedCount}</div></div>
+        <div class="stat"><div class="k">Besetzt</div><div class="v" style="color:#f87171">${seatedCount}</div></div>
       `;
     }
 
@@ -726,53 +689,36 @@
       const floor = document.getElementById('floor');
       floor.onpointerdown = (e) => {
         if (!editMode || !drawZoneMode || e.target !== floor) return;
-        const rect = floor.getBoundingClientRect();
-        const x = Math.round((e.clientX - rect.left) / 10) * 10;
-        const y = Math.round((e.clientY - rect.top) / 10) * 10;
+        const p = toFloorCoords(e.clientX, e.clientY);
+        const x = Math.round(p.x / 10) * 10;
+        const y = Math.round(p.y / 10) * 10;
         drawStart = { x, y };
         drawPreviewEl = document.createElement('div');
         drawPreviewEl.className = 'draw-preview';
-        drawPreviewEl.style.left = x + 'px';
-        drawPreviewEl.style.top = y + 'px';
-        drawPreviewEl.style.width = '10px';
-        drawPreviewEl.style.height = '10px';
+        drawPreviewEl.style.left = x + 'px'; drawPreviewEl.style.top = y + 'px';
+        drawPreviewEl.style.width = '10px'; drawPreviewEl.style.height = '10px';
         floor.appendChild(drawPreviewEl);
         floor.setPointerCapture(e.pointerId);
       };
-
       floor.onpointermove = (e) => {
         if (!drawStart || !drawPreviewEl) return;
-        const rect = floor.getBoundingClientRect();
-        const cx = Math.max(0, Math.min(1040, Math.round((e.clientX - rect.left) / 10) * 10));
-        const cy = Math.max(0, Math.min(720, Math.round((e.clientY - rect.top) / 10) * 10));
-        const left = Math.min(drawStart.x, cx);
-        const top = Math.min(drawStart.y, cy);
-        const w = Math.max(20, Math.abs(cx - drawStart.x));
-        const h = Math.max(20, Math.abs(cy - drawStart.y));
-        drawPreviewEl.style.left = left + 'px';
-        drawPreviewEl.style.top = top + 'px';
-        drawPreviewEl.style.width = w + 'px';
-        drawPreviewEl.style.height = h + 'px';
+        const p = toFloorCoords(e.clientX, e.clientY);
+        const cx = Math.max(0, Math.min(BASE_W, Math.round(p.x / 10) * 10));
+        const cy = Math.max(0, Math.min(BASE_H, Math.round(p.y / 10) * 10));
+        drawPreviewEl.style.left = Math.min(drawStart.x, cx) + 'px';
+        drawPreviewEl.style.top = Math.min(drawStart.y, cy) + 'px';
+        drawPreviewEl.style.width = Math.max(20, Math.abs(cx - drawStart.x)) + 'px';
+        drawPreviewEl.style.height = Math.max(20, Math.abs(cy - drawStart.y)) + 'px';
       };
-
       floor.onpointerup = () => {
         if (!drawStart || !drawPreviewEl) return;
-        const x = parseInt(drawPreviewEl.style.left, 10);
-        const y = parseInt(drawPreviewEl.style.top, 10);
-        const w = parseInt(drawPreviewEl.style.width, 10);
-        const h = parseInt(drawPreviewEl.style.height, 10);
-        drawPreviewEl.remove();
-        drawPreviewEl = null;
-        drawStart = null;
+        const x = parseInt(drawPreviewEl.style.left, 10), y = parseInt(drawPreviewEl.style.top, 10);
+        const w = parseInt(drawPreviewEl.style.width, 10), h = parseInt(drawPreviewEl.style.height, 10);
+        drawPreviewEl.remove(); drawPreviewEl = null; drawStart = null;
         if (w >= 30 && h >= 20) {
-          const label = document.getElementById('zoneLabel').value.trim() || 'KHU MỚI';
-          const style = document.getElementById('zoneStyle').value;
           const id = 'z-' + Date.now();
-          state.zones.push({ id, label, style, x, y, w, h, vertical: h > w * 2.2 && style === 'window' });
-          selectedZoneId = id;
-          selectedTableId = null;
-          saveState();
-          renderFloor();
+          state.zones.push({ id, label: document.getElementById('zoneLabel').value.trim() || 'NEUER BEREICH', style: document.getElementById('zoneStyle').value, x, y, w, h, vertical: false });
+          selectedZoneId = id; selectedTableId = null; saveState(); renderFloor();
         }
       };
     }
@@ -784,60 +730,39 @@
       state.zones.forEach(z => {
         const el = document.createElement('div');
         el.className = `zone-node ${z.style} ${z.vertical ? 'vertical-text' : ''} ${selectedZoneId === z.id ? 'selected' : ''}`;
-        el.style.left = z.x + 'px';
-        el.style.top = z.y + 'px';
-        el.style.width = z.w + 'px';
-        el.style.height = z.h + 'px';
+        el.style.left = z.x + 'px'; el.style.top = z.y + 'px'; el.style.width = z.w + 'px'; el.style.height = z.h + 'px';
         el.textContent = z.label;
 
         const handle = document.createElement('div');
         handle.className = 'resize-handle';
         handle.onpointerdown = (e) => {
-          if (!editMode) return;
-          e.stopPropagation();
-          selectedZoneId = z.id;
-          selectedTableId = null;
+          if (!editMode) return; e.stopPropagation();
+          selectedZoneId = z.id; selectedTableId = null;
           dragInfo = { type: 'zone-resize', id: z.id, startX: e.clientX, startY: e.clientY, origW: z.w, origH: z.h };
           handle.setPointerCapture(e.pointerId);
         };
         handle.onpointermove = (e) => {
           if (!dragInfo || dragInfo.type !== 'zone-resize' || dragInfo.id !== z.id) return;
-          const nw = Math.max(30, Math.round((dragInfo.origW + e.clientX - dragInfo.startX) / 10) * 10);
-          const nh = Math.max(24, Math.round((dragInfo.origH + e.clientY - dragInfo.startY) / 10) * 10);
-          z.w = nw; z.h = nh;
-          el.style.width = nw + 'px'; el.style.height = nh + 'px';
+          z.w = Math.max(30, Math.round((dragInfo.origW + (e.clientX - dragInfo.startX) / currentScale) / 10) * 10);
+          z.h = Math.max(24, Math.round((dragInfo.origH + (e.clientY - dragInfo.startY) / currentScale) / 10) * 10);
+          el.style.width = z.w + 'px'; el.style.height = z.h + 'px';
         };
-        handle.onpointerup = () => {
-          if (dragInfo && dragInfo.type === 'zone-resize' && dragInfo.id === z.id) {
-            dragInfo = null;
-            saveState();
-          }
-        };
+        handle.onpointerup = () => { if (dragInfo && dragInfo.type === 'zone-resize' && dragInfo.id === z.id) { dragInfo = null; saveState(); } };
         el.appendChild(handle);
 
         el.onpointerdown = (e) => {
-          if (!editMode || drawZoneMode) return;
-          e.stopPropagation();
-          selectedZoneId = z.id;
-          selectedTableId = null;
+          if (!editMode || drawZoneMode) return; e.stopPropagation();
+          selectedZoneId = z.id; selectedTableId = null;
           dragInfo = { type: 'zone-move', id: z.id, startX: e.clientX, startY: e.clientY, origX: z.x, origY: z.y };
-          el.setPointerCapture(e.pointerId);
-          renderFloor();
+          el.setPointerCapture(e.pointerId); renderFloor();
         };
         el.onpointermove = (e) => {
           if (!dragInfo || dragInfo.type !== 'zone-move' || dragInfo.id !== z.id) return;
-          const nx = Math.max(0, Math.min(1000, Math.round((dragInfo.origX + e.clientX - dragInfo.startX) / 10) * 10));
-          const ny = Math.max(0, Math.min(690, Math.round((dragInfo.origY + e.clientY - dragInfo.startY) / 10) * 10));
-          z.x = nx; z.y = ny;
-          el.style.left = nx + 'px'; el.style.top = ny + 'px';
+          z.x = Math.max(0, Math.min(1000, Math.round((dragInfo.origX + (e.clientX - dragInfo.startX) / currentScale) / 10) * 10));
+          z.y = Math.max(0, Math.min(690, Math.round((dragInfo.origY + (e.clientY - dragInfo.startY) / currentScale) / 10) * 10));
+          el.style.left = z.x + 'px'; el.style.top = z.y + 'px';
         };
-        el.onpointerup = () => {
-          if (dragInfo && dragInfo.type === 'zone-move' && dragInfo.id === z.id) {
-            dragInfo = null;
-            saveState();
-          }
-        };
-
+        el.onpointerup = () => { if (dragInfo && dragInfo.type === 'zone-move' && dragInfo.id === z.id) { dragInfo = null; saveState(); } };
         floor.appendChild(el);
       });
 
@@ -846,41 +771,23 @@
         const isPicked = pickedTableIds.includes(t.id);
         const el = document.createElement('div');
         el.className = `table-node st-${st} ${t.zone === 'keller' ? 'keller' : ''} ${selectedTableId === t.id ? 'selected' : ''} ${isPicked ? 'picked' : ''}`;
-        el.style.left = t.x + 'px';
-        el.style.top = t.y + 'px';
-        el.style.width = t.w + 'px';
-        el.style.height = t.h + 'px';
-        el.innerHTML = `<span>${t.label}</span><small>${t.seats}g</small>`;
+        el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.width = t.w + 'px'; el.style.height = t.h + 'px';
+        el.innerHTML = `<span>${t.label}</span><small>${t.seats}P</small>`;
 
         el.onpointerdown = (e) => {
-          if (drawZoneMode) return;
-          e.stopPropagation();
-          selectedTableId = t.id;
-          selectedZoneId = null;
-          if (!editMode) {
-            togglePickTable(t.id);
-            return;
-          }
+          if (drawZoneMode) return; e.stopPropagation();
+          selectedTableId = t.id; selectedZoneId = null;
+          if (!editMode) { togglePickTable(t.id); return; }
           dragInfo = { type: 'table', id: t.id, startX: e.clientX, startY: e.clientY, origX: t.x, origY: t.y };
-          el.setPointerCapture(e.pointerId);
-          renderFloor();
+          el.setPointerCapture(e.pointerId); renderFloor();
         };
-
         el.onpointermove = (e) => {
           if (!dragInfo || dragInfo.type !== 'table' || dragInfo.id !== t.id) return;
-          const nx = Math.max(0, Math.min(980, Math.round((dragInfo.origX + e.clientX - dragInfo.startX) / 10) * 10));
-          const ny = Math.max(0, Math.min(670, Math.round((dragInfo.origY + e.clientY - dragInfo.startY) / 10) * 10));
-          t.x = nx; t.y = ny;
-          el.style.left = nx + 'px'; el.style.top = ny + 'px';
+          t.x = Math.max(0, Math.min(980, Math.round((dragInfo.origX + (e.clientX - dragInfo.startX) / currentScale) / 10) * 10));
+          t.y = Math.max(0, Math.min(670, Math.round((dragInfo.origY + (e.clientY - dragInfo.startY) / currentScale) / 10) * 10));
+          el.style.left = t.x + 'px'; el.style.top = t.y + 'px';
         };
-
-        el.onpointerup = () => {
-          if (dragInfo && dragInfo.type === 'table' && dragInfo.id === t.id) {
-            dragInfo = null;
-            saveState();
-          }
-        };
-
+        el.onpointerup = () => { if (dragInfo && dragInfo.type === 'table' && dragInfo.id === t.id) { dragInfo = null; saveState(); } };
         floor.appendChild(el);
       });
     }
@@ -892,32 +799,24 @@
 
     function renderBookings() {
       const list = document.getElementById('bookingList');
-      const items = state.bookings
-        .filter(b => b.shift === state.shift)
-        .sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-
-      if (!items.length) {
-        list.innerHTML = '<div class="sub">Chưa có đặt bàn nào trong ca này.</div>';
-        return;
-      }
+      const items = state.bookings.filter(b => b.shift === state.shift).sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+      if (!items.length) { list.innerHTML = '<div class="sub">Keine Reservierungen in dieser Schicht.</div>'; return; }
       const labelMap = Object.fromEntries(state.tables.map(t => [t.id, t.label]));
       list.innerHTML = items.map(b => `
         <div class="booking-item">
-          <div class="booking-top">
-            <span>${b.time} • ${b.name} (${b.guests}g)</span>
-            <span>${b.status === 'seated' ? 'Đang ngồi' : 'Đã đặt'}</span>
-          </div>
-          <div class="sub">Bàn: ${b.tableIds.map(id => labelMap[id] || id).join(', ')}</div>
+          <div class="booking-top"><span>${b.time} • ${b.name} (${b.guests}P)</span><span>${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span></div>
+          <div class="sub">Tische: ${b.tableIds.map(id => labelMap[id] || id).join(', ')}</div>
           <div class="booking-actions">
-            <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Chuyển Đã đặt' : 'Khách đã vào'}</button>
-            <button class="danger" onclick="removeBooking('${b.id}')">Xóa</button>
+            <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Auf Reserviert setzen' : 'Gast eingetroffen'}</button>
+            <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
           </div>
         </div>
       `).join('');
     }
 
-    function renderAll() { renderStats(); renderFloor(); renderPickedPanel(); renderBookings(); }
+    function renderAll() { renderStats(); renderFloor(); renderPickedPanel(); renderBookings(); updateFloorScale(); }
 
+    window.addEventListener('resize', updateFloorScale);
     setupFloorDrawing();
     populateBookingTimes();
     renderAll();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Reservierung — Raumplan v17 (2 Tabs)</title>
+  <title>Reservierungsbuch — Raumplan v18</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -16,6 +16,7 @@
       --seated: #dc2626;
       --reserved: #7c3aed;
       --accent: #38bdf8;
+      --warn: #d97706;
     }
     * { box-sizing: border-box; }
     body {
@@ -49,8 +50,38 @@
     }
     button { cursor: pointer; }
     button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
+    button.warn { background: #b45309; border-color: #d97706; font-weight: 600; }
     button.active { outline: 2px solid var(--accent); background: #0c4a6e; border-color: var(--accent); }
     button.danger { background: #7f1d1d; border-color: #991b1b; }
+
+    /* Datum bar */
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #131f33;
+      border-bottom: 1px solid var(--border);
+    }
+    .date-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .date-nav input[type="date"] {
+      color-scheme: dark;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    .date-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-left: 4px;
+    }
 
     .tabs-bar {
       display: flex;
@@ -129,7 +160,7 @@
       border-radius: 12px;
       overflow: hidden;
       width: 100%;
-      max-height: 76vh;
+      max-height: 74vh;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -186,13 +217,8 @@
       color: #fde68a;
       font-size: 11px;
     }
-    .zone-node.vertical-text {
-      writing-mode: vertical-rl;
-    }
-    .zone-node.selected {
-      outline: 3px solid var(--accent);
-      z-index: 25;
-    }
+    .zone-node.vertical-text { writing-mode: vertical-rl; }
+    .zone-node.selected { outline: 3px solid var(--accent); z-index: 25; }
     .resize-handle {
       display: none;
       position: absolute;
@@ -255,7 +281,7 @@
     /* Tab 2 layout */
     .tab2-grid {
       display: grid;
-      grid-template-columns: 420px minmax(0, 1fr);
+      grid-template-columns: 430px minmax(0, 1fr);
       gap: 14px;
       align-items: start;
     }
@@ -268,7 +294,17 @@
       border-radius: 12px;
       padding: 14px;
     }
-    .card h2 { font-size: 15px; margin: 0 0 12px; }
+    .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .edit-banner {
+      display: none;
+      background: rgba(217,119,6,.18);
+      border: 1px solid #d97706;
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
     .field-label {
       display: block;
       font-size: 12px;
@@ -312,7 +348,7 @@
       min-height: 34px;
     }
     .chip.picked { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
-    .chip.busy { opacity: .45; }
+    .chip.busy { opacity: .42; }
 
     .booking-item {
       border: 1px solid var(--border);
@@ -321,6 +357,10 @@
       padding: 10px 12px;
       margin-bottom: 10px;
       font-size: 13px;
+    }
+    .booking-item.editing {
+      border-color: #d97706;
+      box-shadow: 0 0 0 1px #d97706;
     }
     .booking-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 8px; }
     .badge {
@@ -331,24 +371,59 @@
     }
     .badge.reserved { background: rgba(124,58,237,.25); color: #ddd6fe; border: 1px solid #7c3aed; }
     .badge.seated { background: rgba(220,38,38,.25); color: #fecaca; border: 1px solid #dc2626; }
-    .booking-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .booking-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .booking-actions button { padding: 5px 10px; font-size: 12px; min-height: 32px; }
     .msg { font-size: 12px; color: #7dd3fc; min-height: 20px; margin-top: 6px; }
+    .booked-dates-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .date-pill {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      cursor: pointer;
+      min-height: 28px;
+    }
+    .date-pill.current {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Reservierung — Raumplan v17</h1>
-      <div class="sub">2 Tabs: Raumplan (Übersicht) &amp; Reservierungsliste • Desktop &amp; iPad</div>
+      <h1>Reservierungsbuch — Raumplan v18</h1>
+      <div class="sub">Tageskalender • Tische umbuchen • Backup/Export • Desktop &amp; iPad</div>
     </div>
     <div class="controls">
       <button id="btnShiftLunch" onclick="setShift('lunch')">Mittag (11:30–14:00)</button>
       <button id="btnShiftDinner" class="active" onclick="setShift('dinner')">Abend (17:00–22:00)</button>
       <button id="btnEdit" onclick="toggleEdit()">Plan bearbeiten</button>
-      <button onclick="resetLayout()">Standard wiederherstellen</button>
+      <button onclick="exportBackup()">Backup speichern</button>
+      <button onclick="document.getElementById('importFile').click()">Backup laden</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      <button onclick="resetLayout()">Standard</button>
     </div>
   </header>
+
+  <div class="date-bar">
+    <div class="date-nav">
+      <button onclick="shiftDate(-1)">◀ Gestern</button>
+      <input type="date" id="bookingDate" onchange="onDateChange()" />
+      <button onclick="goToday()">Heute</button>
+      <button onclick="shiftDate(1)">Morgen ▶</button>
+      <span class="date-label" id="dateDisplay"></span>
+    </div>
+    <div class="sub" id="dayBookingSummary">0 Reservierungen an diesem Tag</div>
+  </div>
 
   <nav class="tabs-bar">
     <button id="tabBtnMap" class="tab-btn active" onclick="switchTab('map')">1. Raumplan</button>
@@ -419,7 +494,12 @@
     <section id="tabList" class="tab-pane">
       <div class="tab2-grid">
         <div class="card">
-          <h2>Neue Reservierung</h2>
+          <h2>
+            <span id="formTitle">Neue Reservierung</span>
+            <button id="btnCancelEdit" style="display:none; font-size:11px; min-height:28px; padding:4px 8px;" onclick="cancelEditBooking()">Abbrechen</button>
+          </h2>
+          <div class="edit-banner" id="editBanner"></div>
+
           <div class="form-row">
             <div>
               <label class="field-label" for="guestName">Gastname</label>
@@ -456,13 +536,20 @@
           <div class="picked-box" id="pickedSummary">Kein Tisch ausgewählt. Tippe auf die Chips unten oder wähle Tische im Tab „Raumplan“.</div>
           <div class="table-chip-grid" id="tableChips"></div>
 
-          <button class="primary" style="width:100%;" onclick="saveManualBooking()">Auswahl speichern</button>
+          <button id="btnSaveBooking" class="primary" style="width:100%;" onclick="saveManualBooking()">Auswahl speichern</button>
           <div class="msg" id="assignMsg"></div>
         </div>
 
-        <div class="card">
-          <h2>Reservierungen in dieser Schicht (früh → spät)</h2>
-          <div id="bookingList"></div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card">
+            <h2 id="listTitle">Reservierungen (früh → spät)</h2>
+            <div id="bookingList"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size:13px; margin-bottom:6px;">Tage mit Reservierungen (Schnellsprung)</h2>
+            <div id="bookedDatesWrap" class="booked-dates-list"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -471,7 +558,7 @@
   <script>
     const BASE_W = 1040;
     const BASE_H = 720;
-    const STORAGE_KEY = 'daru_reservierung_v17';
+    const STORAGE_KEY = 'daru_reservierung_v18';
     const SHIFTS = {
       lunch: {
         label: 'Mittag (11:30–14:00)',
@@ -482,6 +569,21 @@
         slots: ['17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00']
       }
     };
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDateDE(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
 
     function defaultZones() {
       return [
@@ -528,6 +630,7 @@
     }
 
     let state = loadState();
+    let currentDate = getTodayISO();
     let currentTab = 'map';
     let currentScale = 1;
     let editMode = false;
@@ -535,16 +638,24 @@
     let selectedTableId = null;
     let selectedZoneId = null;
     let pickedTableIds = [];
+    let editingBookingId = null;
     let dragInfo = null;
     let drawStart = null;
     let drawPreviewEl = null;
 
     function loadState() {
+      const today = getTodayISO();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v17') || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.tables) && Array.isArray(parsed.zones)) return parsed;
+          if (Array.isArray(parsed.tables) && Array.isArray(parsed.zones)) {
+            parsed.bookings = (parsed.bookings || []).map(b => ({
+              ...b,
+              date: b.date || today
+            }));
+            return parsed;
+          }
         }
       } catch {}
       return { shift: 'dinner', zones: defaultZones(), tables: defaultTables(), bookings: [] };
@@ -552,15 +663,76 @@
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reservierungsbuch-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.tables) && Array.isArray(data.zones) && Array.isArray(data.bookings)) {
+            if (!confirm('Aktuelle Daten durch dieses Backup ersetzen?')) return;
+            state = data;
+            editingBookingId = null;
+            pickedTableIds = [];
+            saveState();
+            renderAll();
+            alert('Backup erfolgreich geladen!');
+          } else {
+            alert('Ungültige Backup-Datei.');
+          }
+        } catch {
+          alert('Fehler beim Lesen der Backup-Datei.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function setDate(iso) {
+      if (!iso) return;
+      currentDate = iso;
+      document.getElementById('bookingDate').value = iso;
+      document.getElementById('dateDisplay').textContent = formatDateDE(iso);
+      if (editingBookingId) cancelEditBooking();
+      pickedTableIds = [];
+      renderAll();
+    }
+
+    function onDateChange() {
+      const val = document.getElementById('bookingDate').value;
+      if (val) setDate(val);
+    }
+
+    function goToday() { setDate(getTodayISO()); }
+
+    function shiftDate(days) {
+      const [y, m, d] = currentDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      setDate(`${ny}-${nm}-${nd}`);
+    }
+
     function switchTab(tab) {
       currentTab = tab;
       document.getElementById('tabMap').classList.toggle('active', tab === 'map');
       document.getElementById('tabList').classList.toggle('active', tab === 'list');
       document.getElementById('tabBtnMap').classList.toggle('active', tab === 'map');
       document.getElementById('tabBtnList').classList.toggle('active', tab === 'list');
-      if (tab === 'map') {
-        updateFloorScale();
-      }
+      if (tab === 'map') updateFloorScale();
     }
 
     function updateFloorScale() {
@@ -569,7 +741,7 @@
       const scaler = document.getElementById('floorScaler');
       if (!wrap || !floor || !scaler || currentTab !== 'map') return;
       const availW = wrap.clientWidth;
-      const availH = Math.max(280, window.innerHeight * 0.72);
+      const availH = Math.max(280, window.innerHeight * 0.70);
       if (availW <= 0) return;
       const scale = Math.min(availW / BASE_W, availH / BASE_H, 1.35);
       currentScale = scale;
@@ -589,7 +761,7 @@
     }
 
     function resetLayout() {
-      if (!confirm('Gesamten Raumplan (Tische & Bereiche) auf Standard zurücksetzen?')) return;
+      if (!confirm('Gesamten Raumplan (Tische & Bereiche) auf Standard zurücksetzen? Reservierungen bleiben erhalten.')) return;
       state.zones = defaultZones();
       state.tables = defaultTables();
       selectedTableId = null;
@@ -605,6 +777,7 @@
       document.getElementById('btnShiftDinner').classList.toggle('active', shift === 'dinner');
       document.getElementById('shiftLabel').innerHTML = `Ansicht: <b>${SHIFTS[shift].label}</b>`;
       populateBookingTimes();
+      if (editingBookingId) cancelEditBooking();
       saveState();
       renderAll();
     }
@@ -652,7 +825,7 @@
 
     function applyPreset(labels) {
       const found = labels.map(lbl => state.tables.find(t => t.label === lbl)).filter(Boolean);
-      const busy = found.filter(t => getTableShiftStatus(t.id) !== 'free');
+      const busy = found.filter(t => getTableShiftStatus(t.id, editingBookingId) !== 'free');
       pickedTableIds = found.map(t => t.id);
       document.getElementById('assignMsg').textContent = busy.length
         ? `Ausgewählt: [${found.map(t => t.label).join(', ')}] — bereits belegt: ${busy.map(t => t.label).join(', ')}.`
@@ -671,9 +844,47 @@
       const ordered = [...state.tables].sort((a, b) => a.label.localeCompare(b.label, 'de', { numeric: true }));
       document.getElementById('tableChips').innerHTML = ordered.map(t => {
         const isPicked = pickedTableIds.includes(t.id);
-        const isBusy = getTableShiftStatus(t.id) !== 'free';
+        const isBusy = getTableShiftStatus(t.id, editingBookingId) !== 'free';
         return `<button type="button" class="chip ${isPicked ? 'picked' : ''} ${isBusy ? 'busy' : ''}" onclick="togglePickTable('${t.id}')">${t.label} (${t.seats}P)</button>`;
       }).join('');
+    }
+
+    function startEditBooking(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      editingBookingId = id;
+      document.getElementById('guestName').value = b.name;
+      document.getElementById('guestCount').value = b.guests;
+      document.getElementById('bookingTime').value = b.time;
+      document.getElementById('bookingStatus').value = b.status;
+      pickedTableIds = [...b.tableIds];
+
+      document.getElementById('formTitle').textContent = 'Reservierung bearbeiten';
+      document.getElementById('btnCancelEdit').style.display = 'inline-block';
+      document.getElementById('btnSaveBooking').textContent = 'Änderungen speichern';
+      document.getElementById('btnSaveBooking').className = 'warn';
+      const banner = document.getElementById('editBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `Du bearbeitest gerade <b>${b.name}</b> (${b.time}). Wähle unten oder im Tab <b>Raumplan</b> die neuen Tische aus und klicke auf <b>„Änderungen speichern“</b>.`;
+      document.getElementById('assignMsg').textContent = '';
+
+      switchTab('list');
+      renderAll();
+    }
+
+    function cancelEditBooking() {
+      editingBookingId = null;
+      document.getElementById('guestName').value = '';
+      document.getElementById('guestCount').value = '4';
+      document.getElementById('bookingStatus').value = 'reserved';
+      pickedTableIds = [];
+
+      document.getElementById('formTitle').textContent = 'Neue Reservierung';
+      document.getElementById('btnCancelEdit').style.display = 'none';
+      document.getElementById('btnSaveBooking').textContent = 'Auswahl speichern';
+      document.getElementById('btnSaveBooking').className = 'primary';
+      document.getElementById('editBanner').style.display = 'none';
+      renderAll();
     }
 
     function saveManualBooking() {
@@ -683,9 +894,32 @@
       const status = document.getElementById('bookingStatus').value;
       const msg = document.getElementById('assignMsg');
       if (!pickedTableIds.length) { msg.textContent = 'Bitte zuerst mindestens 1 Tisch auswählen.'; return; }
+
       const byId = Object.fromEntries(state.tables.map(t => [t.id, t]));
       const labels = pickedTableIds.map(id => byId[id]?.label).filter(Boolean);
-      state.bookings.push({ id: 'b-' + Date.now(), shift: state.shift, name, guests, time, status, tableIds: [...pickedTableIds] });
+
+      if (editingBookingId) {
+        const idx = state.bookings.findIndex(b => b.id === editingBookingId);
+        if (idx !== -1) {
+          state.bookings[idx] = {
+            ...state.bookings[idx],
+            name, guests, time, status,
+            tableIds: [...pickedTableIds]
+          };
+          saveState();
+          msg.textContent = `Aktualisiert: ${name} (${guests} Pers.) um ${time} → [${labels.join(', ')}]`;
+          cancelEditBooking();
+          return;
+        }
+      }
+
+      state.bookings.push({
+        id: 'b-' + Date.now(),
+        date: currentDate,
+        shift: state.shift,
+        name, guests, time, status,
+        tableIds: [...pickedTableIds]
+      });
       saveState();
       msg.textContent = `Gespeichert: ${name} (${guests} Pers.) um ${time} → [${labels.join(', ')}]`;
       document.getElementById('guestName').value = '';
@@ -732,8 +966,13 @@
       saveState(); renderFloor();
     }
 
-    function getTableShiftStatus(tableId) {
-      const items = state.bookings.filter(b => b.shift === state.shift && b.tableIds.includes(tableId));
+    function getTableShiftStatus(tableId, ignoreBookingId = null) {
+      const items = state.bookings.filter(b =>
+        b.date === currentDate &&
+        b.shift === state.shift &&
+        b.id !== ignoreBookingId &&
+        b.tableIds.includes(tableId)
+      );
       if (!items.length) return 'free';
       return items.some(b => b.status === 'seated') ? 'seated' : 'reserved';
     }
@@ -746,6 +985,8 @@
     }
 
     function removeBooking(id) {
+      if (!confirm('Diese Reservierung wirklich löschen?')) return;
+      if (editingBookingId === id) cancelEditBooking();
       state.bookings = state.bookings.filter(x => x.id !== id);
       saveState(); renderAll();
     }
@@ -762,6 +1003,9 @@
         <div class="stat"><div class="k">Reserviert</div><div class="v" style="color:#c084fc">${reservedCount}</div></div>
         <div class="stat"><div class="k">Besetzt</div><div class="v" style="color:#f87171">${seatedCount}</div></div>
       `;
+
+      const dayTotal = state.bookings.filter(b => b.date === currentDate).length;
+      document.getElementById('dayBookingSummary').textContent = `${dayTotal} Reservierung${dayTotal === 1 ? '' : 'en'} am ${formatDateDE(currentDate)}`;
     }
 
     function setupFloorDrawing() {
@@ -846,7 +1090,7 @@
       });
 
       state.tables.forEach(t => {
-        const st = getTableShiftStatus(t.id);
+        const st = getTableShiftStatus(t.id, editingBookingId);
         const isPicked = pickedTableIds.includes(t.id);
         const el = document.createElement('div');
         el.className = `table-node st-${st} ${t.zone === 'keller' ? 'keller' : ''} ${selectedTableId === t.id ? 'selected' : ''} ${isPicked ? 'picked' : ''}`;
@@ -878,22 +1122,42 @@
 
     function renderBookings() {
       const list = document.getElementById('bookingList');
-      const items = state.bookings.filter(b => b.shift === state.shift).sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-      if (!items.length) { list.innerHTML = '<div class="sub">Keine Reservierungen in dieser Schicht.</div>'; return; }
-      const labelMap = Object.fromEntries(state.tables.map(t => [t.id, t.label]));
-      list.innerHTML = items.map(b => `
-        <div class="booking-item">
-          <div class="booking-top">
-            <span>${b.time} • ${b.name} (${b.guests}P)</span>
-            <span class="badge ${b.status}">${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span>
+      document.getElementById('listTitle').textContent = `Reservierungen am ${formatDateDE(currentDate)} — ${SHIFTS[state.shift].label}`;
+      const items = state.bookings
+        .filter(b => b.date === currentDate && b.shift === state.shift)
+        .sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+
+      if (!items.length) {
+        list.innerHTML = '<div class="sub">Keine Reservierungen in dieser Schicht.</div>';
+      } else {
+        const labelMap = Object.fromEntries(state.tables.map(t => [t.id, t.label]));
+        list.innerHTML = items.map(b => `
+          <div class="booking-item ${editingBookingId === b.id ? 'editing' : ''}">
+            <div class="booking-top">
+              <span>${b.time} • ${b.name} (${b.guests}P)</span>
+              <span class="badge ${b.status}">${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span>
+            </div>
+            <div class="sub" style="margin-top:4px;">Tische: <b>${b.tableIds.map(id => labelMap[id] || id).join(', ')}</b></div>
+            <div class="booking-actions">
+              <button class="warn" onclick="startEditBooking('${b.id}')">✏️ Tisch ändern</button>
+              <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Auf Reserviert setzen' : 'Gast eingetroffen'}</button>
+              <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
+            </div>
           </div>
-          <div class="sub" style="margin-top:4px;">Tische: ${b.tableIds.map(id => labelMap[id] || id).join(', ')}</div>
-          <div class="booking-actions">
-            <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Auf Reserviert setzen' : 'Gast eingetroffen'}</button>
-            <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
-          </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
+
+      // Render booked dates quick-jump
+      const wrap = document.getElementById('bookedDatesWrap');
+      const dates = [...new Set(state.bookings.map(b => b.date).filter(Boolean))].sort();
+      if (!dates.length) {
+        wrap.innerHTML = '<span class="sub">Noch keine Reservierungen gespeichert.</span>';
+      } else {
+        wrap.innerHTML = dates.map(d => {
+          const cnt = state.bookings.filter(b => b.date === d).length;
+          return `<button type="button" class="date-pill ${d === currentDate ? 'current' : ''}" onclick="setDate('${d}')">${formatDateDE(d)} (${cnt})</button>`;
+        }).join('');
+      }
     }
 
     function renderAll() { renderStats(); renderFloor(); renderPickedPanel(); renderBookings(); updateFloorScale(); }
@@ -901,6 +1165,8 @@
     window.addEventListener('resize', updateFloorScale);
     setupFloorDrawing();
     populateBookingTimes();
+    document.getElementById('bookingDate').value = currentDate;
+    document.getElementById('dateDisplay').textContent = formatDateDE(currentDate);
     renderAll();
   </script>
 </body>

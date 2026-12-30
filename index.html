@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Reservierungsbuch — Raumplan v21</title>
+  <title>Reservierungsbuch — Raumplan v22</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -278,10 +278,101 @@
     .legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
 
+
+    .table-inspector {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .table-inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .table-inspector-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .inspector-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .inspector-chip.seated { border-color: #22c55e; }
+    .inspector-chip.reserved { border-color: #a855f7; }
+    .inspector-chip button {
+      min-height: 28px;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    /* Compact Tab 2 grid */
+    .tab2-grid {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .tab2-grid { grid-template-columns: 1fr; }
+    }
+    .tab2-grid .card { padding: 11px 12px; }
+    .tab2-grid .form-row { gap: 7px; margin-bottom: 7px; }
+    .tab2-grid .preset-row { gap: 4px; margin-bottom: 7px; }
+    .tab2-grid .preset-row button { padding: 4px 7px; font-size: 11px; min-height: 28px; }
+    .tab2-grid .picked-box { padding: 7px 9px; margin-bottom: 7px; min-height: 36px; font-size: 11px; }
+    .tab2-grid .table-chip-grid { max-height: 138px; padding: 6px; gap: 4px; margin-bottom: 8px; }
+    .tab2-grid .chip { padding: 4px 7px; font-size: 11px; min-height: 28px; }
+
+    /* Inline edit panel inside booking card */
+    .inline-edit-panel {
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 10px;
+      background: #131f33;
+      border: 1.5px solid #d97706;
+    }
+    .inline-edit-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .inline-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 150px;
+      overflow: auto;
+      padding: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+
     /* Tab 2 layout */
     .tab2-grid {
       display: grid;
-      grid-template-columns: 430px minmax(0, 1fr);
+      grid-template-columns: 330px minmax(0, 1fr);
       gap: 14px;
       align-items: start;
     }
@@ -568,8 +659,8 @@
 <body>
   <header>
     <div>
-      <h1>Reservierungsbuch — Raumplan v21</h1>
-      <div class="sub">Tageskalender • Durchlauf (2x) • Klare Tischanzeige • Großer Check-in • Desktop &amp; iPad</div>
+      <h1>Reservierungsbuch — Raumplan v22</h1>
+      <div class="sub">Tageskalender • Tisch-Info • Inline-Bearbeitung • Kompakte Liste • iPad</div>
     </div>
     <div class="controls">
       <button id="btnShiftLunch" onclick="setShift('lunch')">Mittag (11:30–14:00)</button>
@@ -644,6 +735,16 @@
       <div class="canvas-wrap" id="canvasWrap">
         <div class="floor-scaler" id="floorScaler">
           <div class="floor" id="floor"></div>
+        </div>
+      </div>
+
+      <div class="table-inspector" id="tableInspector">
+        <div class="table-inspector-head">
+          <div id="inspectorTitle" style="font-size:13px;font-weight:700;">Tisch-Info: Tippe auf einen Tisch im Raumplan</div>
+          <div id="inspectorActions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div class="table-inspector-list" id="inspectorList">
+          <span class="sub">Hier erscheinen Name, Uhrzeit, Personenanzahl und Telefonnummer der Gäste für den ausgewählten Tisch.</span>
         </div>
       </div>
 
@@ -740,7 +841,7 @@
   <script>
     const BASE_W = 1040;
     const BASE_H = 720;
-    const STORAGE_KEY = 'daru_reservierung_v21';
+    const STORAGE_KEY = 'daru_reservierung_v22';
     const SHIFTS = {
       lunch: {
         label: 'Mittag (11:30–14:00)',
@@ -835,7 +936,7 @@
     function loadState() {
       const today = getTodayISO();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v20') || localStorage.getItem('daru_reservierung_v19') || localStorage.getItem('daru_reservierung_v18') || localStorage.getItem('daru_reservierung_v17') || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v21') || localStorage.getItem('daru_reservierung_v20') || localStorage.getItem('daru_reservierung_v19') || localStorage.getItem('daru_reservierung_v18') || localStorage.getItem('daru_reservierung_v17') || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tables) && Array.isArray(parsed.zones)) {
@@ -1063,24 +1164,46 @@
       const b = state.bookings.find(x => x.id === id);
       if (!b) return;
       editingBookingId = id;
-      document.getElementById('guestName').value = b.name;
-      document.getElementById('guestCount').value = b.guests;
-      document.getElementById('guestPhone').value = b.phone || '';
-      document.getElementById('bookingTime').value = b.time;
-      document.getElementById('bookingEndTime').value = b.endTime || '';
-      document.getElementById('bookingStatus').value = b.status;
       pickedTableIds = [...b.tableIds];
-
-      document.getElementById('formTitle').textContent = 'Reservierung bearbeiten';
-      document.getElementById('btnCancelEdit').style.display = 'inline-block';
-      document.getElementById('btnSaveBooking').textContent = 'Änderungen speichern';
-      document.getElementById('btnSaveBooking').className = 'warn';
-      const banner = document.getElementById('editBanner');
-      banner.style.display = 'block';
-      banner.innerHTML = `Du bearbeitest gerade <b>${b.name}</b> (${b.time}). Wähle unten oder im Tab <b>Raumplan</b> die neuen Tische aus und klicke auf <b>„Änderungen speichern“</b>.`;
-      document.getElementById('assignMsg').textContent = '';
-
       switchTab('list');
+      renderAll();
+      const card = document.getElementById('booking-' + id);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleInlineTablePick(bookingId, tableId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      const exists = b.tableIds.includes(tableId);
+      if (exists && b.tableIds.length === 1) {
+        alert('Mindestens 1 Tisch muss ausgewählt bleiben.');
+        return;
+      }
+      b.tableIds = exists ? b.tableIds.filter(id => id !== tableId) : [...b.tableIds, tableId];
+      pickedTableIds = [...b.tableIds];
+      saveState();
+      renderAll();
+    }
+
+    function saveInlineBooking(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      const name = (document.getElementById('ie-name-' + bookingId)?.value || '').trim() || 'Gast';
+      const guests = Math.max(1, Math.min(60, Number(document.getElementById('ie-guests-' + bookingId)?.value) || 2));
+      const phone = sanitizePhoneValue(document.getElementById('ie-phone-' + bookingId)?.value || '');
+      const time = document.getElementById('ie-time-' + bookingId)?.value || b.time;
+      const endTime = document.getElementById('ie-end-' + bookingId)?.value || '';
+      const status = document.getElementById('ie-status-' + bookingId)?.value || b.status;
+      if (!b.tableIds.length) { alert('Bitte mindestens 1 Tisch auswählen.'); return; }
+      b.name = name;
+      b.guests = guests;
+      b.phone = phone;
+      b.time = time;
+      b.endTime = endTime;
+      b.status = status;
+      editingBookingId = null;
+      pickedTableIds = [];
+      saveState();
       renderAll();
     }
 
@@ -1343,6 +1466,45 @@
         el.onpointerup = () => { if (dragInfo && dragInfo.type === 'table' && dragInfo.id === t.id) { dragInfo = null; saveState(); } };
         floor.appendChild(el);
       });
+      renderTableInspector();
+    }
+
+    function renderTableInspector() {
+      const titleEl = document.getElementById('inspectorTitle');
+      const listEl = document.getElementById('inspectorList');
+      const actEl = document.getElementById('inspectorActions');
+      if (!titleEl || !listEl || !actEl) return;
+
+      const t = state.tables.find(x => x.id === selectedTableId);
+      if (!t) {
+        titleEl.textContent = 'Tisch-Info: Tippe auf einen Tisch im Raumplan';
+        actEl.innerHTML = '';
+        listEl.innerHTML = '<span class="sub">Hier erscheinen Name, Uhrzeit, Personenanzahl und Telefonnummer der Gäste für den ausgewählten Tisch.</span>';
+        return;
+      }
+
+      const bookings = getTableShiftBookings(t.id);
+      titleEl.innerHTML = `Tisch <span style="color:#38bdf8;">${t.label}</span> (${t.seats}P) • ${bookings.length} Eintrag${bookings.length === 1 ? '' : 'e'} in dieser Schicht`;
+      actEl.innerHTML = `<button class="primary" style="min-height:30px;padding:4px 10px;font-size:12px;" onclick="switchTab('list')">In Liste öffnen →</button>`;
+
+      if (!bookings.length) {
+        listEl.innerHTML = '<span class="sub" style="color:#4ade80;">Frei — keine Reservierung in dieser Schicht.</span>';
+        return;
+      }
+
+      listEl.innerHTML = bookings.map(b => {
+        const range = b.endTime ? `${b.time}–${b.endTime}` : b.time;
+        const cleanPhone = sanitizePhoneValue(b.phone);
+        const phonePart = cleanPhone ? ` • 📞 <a class="phone-link" href="tel:${cleanPhone}">${cleanPhone}</a>` : '';
+        return `
+          <div class="inspector-chip ${b.status}">
+            <span><b>${range}</b> • <b>${b.name}</b> (${b.guests}P)${phonePart}</span>
+            <span class="badge ${b.status}">${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span>
+            <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Reserviert' : '✓ Da'}</button>
+            <button class="warn" onclick="startEditBooking('${b.id}')">✏️ Bearbeiten</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function timeToMinutes(t) {
@@ -1371,8 +1533,47 @@
           const turnoverBadge = isTurnover ? `<span class="badge turnover">Durchlauf</span>` : '';
           const timeRange = b.endTime ? `${b.time}–${b.endTime}` : b.time;
           const isSeated = b.status === 'seated';
+          const isEditing = editingBookingId === b.id;
+          let inlinePanel = '';
+          if (isEditing) {
+            const slots = SHIFTS[state.shift].slots;
+            const timeOpts = slots.slice(0, -1).map(t => `<option value="${t}" ${t === b.time ? 'selected' : ''}>${t}</option>`).join('');
+            const endOpts = ['<option value="">Offen</option>', ...slots.slice(1).map(t => `<option value="${t}" ${t === (b.endTime || '') ? 'selected' : ''}>${t}</option>`)].join('');
+            const orderedTables = [...state.tables].sort((x, y) => x.label.localeCompare(y.label, 'de', { numeric: true }));
+            const chipsHtml = orderedTables.map(t => {
+              const picked = b.tableIds.includes(t.id);
+              const busy = getTableShiftStatus(t.id, b.id) !== 'free';
+              return `<button type="button" class="chip ${picked ? 'picked' : ''} ${busy ? 'busy' : ''}" onclick="toggleInlineTablePick('${b.id}','${t.id}')">${t.label} (${t.seats}P)</button>`;
+            }).join('');
+            inlinePanel = `
+              <div class="inline-edit-panel">
+                <div class="inline-edit-title">
+                  <span>Direkt bearbeiten (iPad)</span>
+                  <button type="button" style="min-height:26px;padding:2px 8px;font-size:11px;" onclick="cancelEditBooking()">Schließen</button>
+                </div>
+                <div class="form-row">
+                  <div><label class="field-label">Name</label><input id="ie-name-${b.id}" value="${String(b.name).replace(/"/g,'&quot;')}" /></div>
+                  <div><label class="field-label">Personen</label><input id="ie-guests-${b.id}" type="number" min="1" max="60" value="${b.guests}" /></div>
+                </div>
+                <div class="form-row">
+                  <div><label class="field-label">Telefon (nur Ziffern)</label><input id="ie-phone-${b.id}" type="text" inputmode="numeric" pattern="[0-9]*" value="${sanitizePhoneValue(b.phone)}" oninput="sanitizePhoneInput(this)" /></div>
+                  <div><label class="field-label">Status</label><select id="ie-status-${b.id}"><option value="reserved" ${b.status==='reserved'?'selected':''}>Reserviert</option><option value="seated" ${b.status==='seated'?'selected':''}>Besetzt</option></select></div>
+                </div>
+                <div class="form-row">
+                  <div><label class="field-label">Von</label><select id="ie-time-${b.id}">${timeOpts}</select></div>
+                  <div><label class="field-label">Bis</label><select id="ie-end-${b.id}">${endOpts}</select></div>
+                </div>
+                <label class="field-label">Tische / Kombination antippen:</label>
+                <div class="inline-chips">${chipsHtml}</div>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                  <button type="button" class="primary" style="flex:1;" onclick="saveInlineBooking('${b.id}')">✓ Speichern</button>
+                  <button type="button" onclick="cancelEditBooking()">Abbrechen</button>
+                </div>
+              </div>
+            `;
+          }
           return `
-            <div class="booking-item ${editingBookingId === b.id ? 'editing' : ''} ${isSeated ? 'is-seated' : ''} ${isTurnover ? 'is-turnover' : ''}">
+            <div id="booking-${b.id}" class="booking-item ${isEditing ? 'editing' : ''} ${isSeated ? 'is-seated' : ''} ${isTurnover ? 'is-turnover' : ''}">
               <div class="booking-main-row">
                 <div class="booking-info">
                   <div class="booking-top" style="justify-content:flex-start; flex-wrap:wrap;">
@@ -1395,6 +1596,7 @@
                 <button class="warn" onclick="startEditBooking('${b.id}')">✏️ Tisch / Daten ändern</button>
                 <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
               </div>
+              ${inlinePanel}
             </div>
           `;
         }).join('');

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Reservierungsbuch — Raumplan v18</title>
+  <title>Reservierungsbuch — Raumplan v20</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -363,6 +363,13 @@
       box-shadow: 0 0 0 1px #d97706;
     }
     .booking-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 8px; }
+    .phone-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .phone-link:hover { text-decoration: underline; }
     .badge {
       padding: 2px 8px;
       border-radius: 999px;
@@ -400,8 +407,8 @@
 <body>
   <header>
     <div>
-      <h1>Reservierungsbuch — Raumplan v18</h1>
-      <div class="sub">Tageskalender • Tische umbuchen • Backup/Export • Desktop &amp; iPad</div>
+      <h1>Reservierungsbuch — Raumplan v20</h1>
+      <div class="sub">Tageskalender • Telefonnummer • Tische umbuchen • Backup/Export • Desktop &amp; iPad</div>
     </div>
     <div class="controls">
       <button id="btnShiftLunch" onclick="setShift('lunch')">Mittag (11:30–14:00)</button>
@@ -513,6 +520,13 @@
 
           <div class="form-row">
             <div>
+              <label class="field-label" for="guestPhone">Telefonnummer (optional)</label>
+              <input id="guestPhone" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="tel-national" placeholder="z. B. 01701234567" oninput="sanitizePhoneInput(this)" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
               <label class="field-label" for="bookingTime">Uhrzeit</label>
               <select id="bookingTime"></select>
             </div>
@@ -558,7 +572,7 @@
   <script>
     const BASE_W = 1040;
     const BASE_H = 720;
-    const STORAGE_KEY = 'daru_reservierung_v18';
+    const STORAGE_KEY = 'daru_reservierung_v20';
     const SHIFTS = {
       lunch: {
         label: 'Mittag (11:30–14:00)',
@@ -570,6 +584,13 @@
       }
     };
 
+    function sanitizePhoneValue(val) {
+      return String(val || '').replace(/\D+/g, '');
+    }
+    function sanitizePhoneInput(el) {
+      const cleaned = sanitizePhoneValue(el.value);
+      if (el.value !== cleaned) el.value = cleaned;
+    }
     function getTodayISO() {
       const d = new Date();
       const y = d.getFullYear();
@@ -646,13 +667,14 @@
     function loadState() {
       const today = getTodayISO();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v17') || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v19') || localStorage.getItem('daru_reservierung_v18') || localStorage.getItem('daru_reservierung_v17') || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tables) && Array.isArray(parsed.zones)) {
             parsed.bookings = (parsed.bookings || []).map(b => ({
               ...b,
-              date: b.date || today
+              date: b.date || today,
+              phone: b.phone || ''
             }));
             return parsed;
           }
@@ -855,6 +877,7 @@
       editingBookingId = id;
       document.getElementById('guestName').value = b.name;
       document.getElementById('guestCount').value = b.guests;
+      document.getElementById('guestPhone').value = b.phone || '';
       document.getElementById('bookingTime').value = b.time;
       document.getElementById('bookingStatus').value = b.status;
       pickedTableIds = [...b.tableIds];
@@ -876,6 +899,7 @@
       editingBookingId = null;
       document.getElementById('guestName').value = '';
       document.getElementById('guestCount').value = '4';
+      document.getElementById('guestPhone').value = '';
       document.getElementById('bookingStatus').value = 'reserved';
       pickedTableIds = [];
 
@@ -890,6 +914,7 @@
     function saveManualBooking() {
       const name = document.getElementById('guestName').value.trim() || 'Gast';
       const guests = Math.max(1, Math.min(60, Number(document.getElementById('guestCount').value) || 2));
+      const phone = sanitizePhoneValue(document.getElementById('guestPhone').value);
       const time = document.getElementById('bookingTime').value;
       const status = document.getElementById('bookingStatus').value;
       const msg = document.getElementById('assignMsg');
@@ -903,7 +928,7 @@
         if (idx !== -1) {
           state.bookings[idx] = {
             ...state.bookings[idx],
-            name, guests, time, status,
+            name, guests, phone, time, status,
             tableIds: [...pickedTableIds]
           };
           saveState();
@@ -917,12 +942,13 @@
         id: 'b-' + Date.now(),
         date: currentDate,
         shift: state.shift,
-        name, guests, time, status,
+        name, guests, phone, time, status,
         tableIds: [...pickedTableIds]
       });
       saveState();
       msg.textContent = `Gespeichert: ${name} (${guests} Pers.) um ${time} → [${labels.join(', ')}]`;
       document.getElementById('guestName').value = '';
+      document.getElementById('guestPhone').value = '';
       pickedTableIds = [];
       renderAll();
     }
@@ -1131,20 +1157,27 @@
         list.innerHTML = '<div class="sub">Keine Reservierungen in dieser Schicht.</div>';
       } else {
         const labelMap = Object.fromEntries(state.tables.map(t => [t.id, t.label]));
-        list.innerHTML = items.map(b => `
-          <div class="booking-item ${editingBookingId === b.id ? 'editing' : ''}">
-            <div class="booking-top">
-              <span>${b.time} • ${b.name} (${b.guests}P)</span>
-              <span class="badge ${b.status}">${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span>
+        list.innerHTML = items.map(b => {
+          const cleanPhone = sanitizePhoneValue(b.phone); const telHref = cleanPhone ? `tel:${cleanPhone}` : '';
+          const phoneHtml = b.phone
+            ? `<div class="sub" style="margin-top:3px;">📞 <a class="phone-link" href="${telHref}">${b.phone}</a></div>`
+            : '';
+          return `
+            <div class="booking-item ${editingBookingId === b.id ? 'editing' : ''}">
+              <div class="booking-top">
+                <span>${b.time} • ${b.name} (${b.guests}P)</span>
+                <span class="badge ${b.status}">${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span>
+              </div>
+              ${phoneHtml}
+              <div class="sub" style="margin-top:4px;">Tische: <b>${b.tableIds.map(id => labelMap[id] || id).join(', ')}</b></div>
+              <div class="booking-actions">
+                <button class="warn" onclick="startEditBooking('${b.id}')">✏️ Tisch / Daten ändern</button>
+                <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Auf Reserviert setzen' : 'Gast eingetroffen'}</button>
+                <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
+              </div>
             </div>
-            <div class="sub" style="margin-top:4px;">Tische: <b>${b.tableIds.map(id => labelMap[id] || id).join(', ')}</b></div>
-            <div class="booking-actions">
-              <button class="warn" onclick="startEditBooking('${b.id}')">✏️ Tisch ändern</button>
-              <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Auf Reserviert setzen' : 'Gast eingetroffen'}</button>
-              <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       // Render booked dates quick-jump

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Reservierungsbuch — Raumplan v20</title>
+  <title>Reservierungsbuch — Raumplan v21</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -380,6 +380,167 @@
     .badge.seated { background: rgba(220,38,38,.25); color: #fecaca; border: 1px solid #dc2626; }
     .booking-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .booking-actions button { padding: 5px 10px; font-size: 12px; min-height: 32px; }
+
+    .st-turnover {
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626,
+        #dc2626 10px,
+        #7c3aed 10px,
+        #7c3aed 20px
+      );
+      border-color: #fb923c;
+    }
+    .st-turnover-reserved {
+      background: repeating-linear-gradient(
+        -45deg,
+        #d97706,
+        #d97706 10px,
+        #7c3aed 10px,
+        #7c3aed 20px
+      );
+      border-color: #fde047;
+    }
+    .turnover-badge {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      background: #f97316;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1.5px solid #0f172a;
+      box-shadow: 0 2px 4px rgba(0,0,0,.45);
+      line-height: 1.2;
+    }
+    .table-time-hint {
+      font-size: 9px;
+      font-weight: 600;
+      background: rgba(15,23,42,.72);
+      color: #fde68a;
+      padding: 0 3px;
+      border-radius: 3px;
+      margin-top: 1px;
+      line-height: 1.15;
+    }
+    .badge.turnover {
+      background: rgba(249,115,22,.22);
+      color: #fdba74;
+      border: 1px solid #f97316;
+    }
+
+    /* Enhanced Booking List Layout */
+    .booking-item {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .booking-item.is-seated {
+      border-left: 5px solid #22c55e;
+    }
+    .booking-item.is-turnover {
+      border-color: #f97316;
+    }
+    .booking-main-row {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+    @media (max-width: 540px) {
+      .booking-main-row { flex-direction: column; }
+    }
+    .booking-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .booking-table-highlight {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: #0c4a6e;
+      border: 2px solid #38bdf8;
+      color: #f0f9ff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .booking-table-highlight.turnover-hl {
+      background: #7c2d12;
+      border-color: #fb923c;
+      color: #ffedd5;
+    }
+    .booking-table-highlight .lbl {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: .85;
+    }
+    .checkin-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 112px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px dashed #475569;
+      background: #131f33;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+      transition: all .15s ease;
+      gap: 4px;
+      text-align: center;
+    }
+    .checkin-box:hover {
+      border-color: #38bdf8;
+      background: #172554;
+    }
+    .checkin-box.checked {
+      border-style: solid;
+      border-color: #22c55e;
+      background: rgba(22,163,74,.22);
+      color: #bbf7d0;
+    }
+    .checkin-box input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      margin: 0;
+      accent-color: #22c55e;
+      cursor: pointer;
+      pointer-events: none;
+    }
+    .checkin-label {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .booking-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed #334155;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .booking-actions-bar button {
+      padding: 5px 10px;
+      font-size: 12px;
+      min-height: 32px;
+    }
+
     .msg { font-size: 12px; color: #7dd3fc; min-height: 20px; margin-top: 6px; }
     .booked-dates-list {
       display: flex;
@@ -407,8 +568,8 @@
 <body>
   <header>
     <div>
-      <h1>Reservierungsbuch — Raumplan v20</h1>
-      <div class="sub">Tageskalender • Telefonnummer • Tische umbuchen • Backup/Export • Desktop &amp; iPad</div>
+      <h1>Reservierungsbuch — Raumplan v21</h1>
+      <div class="sub">Tageskalender • Durchlauf (2x) • Klare Tischanzeige • Großer Check-in • Desktop &amp; iPad</div>
     </div>
     <div class="controls">
       <button id="btnShiftLunch" onclick="setShift('lunch')">Mittag (11:30–14:00)</button>
@@ -491,6 +652,7 @@
           <span><i class="dot" style="background:var(--free)"></i>Frei in dieser Schicht</span>
           <span><i class="dot" style="background:var(--reserved)"></i>Reserviert</span>
           <span><i class="dot" style="background:var(--seated)"></i>Besetzt</span>
+          <span><i class="dot" style="background:linear-gradient(135deg,#dc2626 50%,#7c3aed 50%); border:1px solid #fb923c;"></i>Durchlauf (2x+)</span>
           <span><i class="dot" style="background:#fef08a"></i>Gelber Rand: Ausgewählt</span>
         </div>
         <span class="sub" id="scaleInfo">Skalierung: 100%</span>
@@ -527,9 +689,15 @@
 
           <div class="form-row">
             <div>
-              <label class="field-label" for="bookingTime">Uhrzeit</label>
-              <select id="bookingTime"></select>
+              <label class="field-label" for="bookingTime">Von (Uhrzeit)</label>
+              <select id="bookingTime" onchange="suggestEndTime()"></select>
             </div>
+            <div>
+              <label class="field-label" for="bookingEndTime">Bis (Durchlauf)</label>
+              <select id="bookingEndTime"></select>
+            </div>
+          </div>
+          <div class="form-row">
             <div>
               <label class="field-label" for="bookingStatus">Status</label>
               <select id="bookingStatus">
@@ -572,7 +740,7 @@
   <script>
     const BASE_W = 1040;
     const BASE_H = 720;
-    const STORAGE_KEY = 'daru_reservierung_v20';
+    const STORAGE_KEY = 'daru_reservierung_v21';
     const SHIFTS = {
       lunch: {
         label: 'Mittag (11:30–14:00)',
@@ -667,7 +835,7 @@
     function loadState() {
       const today = getTodayISO();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v19') || localStorage.getItem('daru_reservierung_v18') || localStorage.getItem('daru_reservierung_v17') || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v20') || localStorage.getItem('daru_reservierung_v19') || localStorage.getItem('daru_reservierung_v18') || localStorage.getItem('daru_reservierung_v17') || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tables) && Array.isArray(parsed.zones)) {
@@ -804,9 +972,29 @@
       renderAll();
     }
 
+    function addMinutesToTime(timeStr, mins) {
+      const [h, m] = String(timeStr || '17:00').split(':').map(Number);
+      const total = (h || 0) * 60 + (m || 0) + mins;
+      const nh = String(Math.floor(total / 60) % 24).padStart(2, '0');
+      const nm = String(total % 60).padStart(2, '0');
+      return `${nh}:${nm}`;
+    }
+
     function populateBookingTimes() {
       const slots = SHIFTS[state.shift].slots;
       document.getElementById('bookingTime').innerHTML = slots.slice(0, -1).map(t => `<option value="${t}">${t}</option>`).join('');
+      const endOpts = ['<option value="">Offen (Standard)</option>', ...slots.slice(1).map(t => `<option value="${t}">${t}</option>`)];
+      document.getElementById('bookingEndTime').innerHTML = endOpts.join('');
+    }
+
+    function suggestEndTime() {
+      const start = document.getElementById('bookingTime').value;
+      const endSel = document.getElementById('bookingEndTime');
+      if (!endSel.value) return;
+      const suggested = addMinutesToTime(start, 90);
+      if ([...endSel.options].some(o => o.value === suggested)) {
+        endSel.value = suggested;
+      }
     }
 
     function toggleEdit() {
@@ -850,7 +1038,7 @@
       const busy = found.filter(t => getTableShiftStatus(t.id, editingBookingId) !== 'free');
       pickedTableIds = found.map(t => t.id);
       document.getElementById('assignMsg').textContent = busy.length
-        ? `Ausgewählt: [${found.map(t => t.label).join(', ')}] — bereits belegt: ${busy.map(t => t.label).join(', ')}.`
+        ? `Durchlauf-Hinweis: [${busy.map(t => t.label).join(', ')}] hat bereits eine Reservierung — bitte Uhrzeit (Von–Bis) prüfen.`
         : `Kombination ausgewählt: [${found.map(t => t.label).join(', ')}].`;
       renderFloor();
       renderPickedPanel();
@@ -879,6 +1067,7 @@
       document.getElementById('guestCount').value = b.guests;
       document.getElementById('guestPhone').value = b.phone || '';
       document.getElementById('bookingTime').value = b.time;
+      document.getElementById('bookingEndTime').value = b.endTime || '';
       document.getElementById('bookingStatus').value = b.status;
       pickedTableIds = [...b.tableIds];
 
@@ -900,6 +1089,7 @@
       document.getElementById('guestName').value = '';
       document.getElementById('guestCount').value = '4';
       document.getElementById('guestPhone').value = '';
+      document.getElementById('bookingEndTime').value = '';
       document.getElementById('bookingStatus').value = 'reserved';
       pickedTableIds = [];
 
@@ -916,6 +1106,7 @@
       const guests = Math.max(1, Math.min(60, Number(document.getElementById('guestCount').value) || 2));
       const phone = sanitizePhoneValue(document.getElementById('guestPhone').value);
       const time = document.getElementById('bookingTime').value;
+      const endTime = document.getElementById('bookingEndTime').value;
       const status = document.getElementById('bookingStatus').value;
       const msg = document.getElementById('assignMsg');
       if (!pickedTableIds.length) { msg.textContent = 'Bitte zuerst mindestens 1 Tisch auswählen.'; return; }
@@ -928,7 +1119,7 @@
         if (idx !== -1) {
           state.bookings[idx] = {
             ...state.bookings[idx],
-            name, guests, phone, time, status,
+            name, guests, phone, time, endTime, status,
             tableIds: [...pickedTableIds]
           };
           saveState();
@@ -942,7 +1133,7 @@
         id: 'b-' + Date.now(),
         date: currentDate,
         shift: state.shift,
-        name, guests, phone, time, status,
+        name, guests, phone, time, endTime, status,
         tableIds: [...pickedTableIds]
       });
       saveState();
@@ -992,15 +1183,25 @@
       saveState(); renderFloor();
     }
 
+    function getTableShiftBookings(tableId, ignoreBookingId = null) {
+      return state.bookings
+        .filter(b =>
+          b.date === currentDate &&
+          b.shift === state.shift &&
+          b.id !== ignoreBookingId &&
+          b.tableIds.includes(tableId)
+        )
+        .sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+    }
+
     function getTableShiftStatus(tableId, ignoreBookingId = null) {
-      const items = state.bookings.filter(b =>
-        b.date === currentDate &&
-        b.shift === state.shift &&
-        b.id !== ignoreBookingId &&
-        b.tableIds.includes(tableId)
-      );
+      const items = getTableShiftBookings(tableId, ignoreBookingId);
       if (!items.length) return 'free';
-      return items.some(b => b.status === 'seated') ? 'seated' : 'reserved';
+      const hasSeated = items.some(b => b.status === 'seated');
+      if (items.length >= 2) {
+        return hasSeated ? 'turnover' : 'turnover-reserved';
+      }
+      return hasSeated ? 'seated' : 'reserved';
     }
 
     function toggleSeated(id) {
@@ -1021,8 +1222,8 @@
       const floorTables = state.tables.filter(t => t.zone !== 'keller');
       const kellerFree = state.tables.filter(t => t.zone === 'keller' && getTableShiftStatus(t.id) === 'free').length;
       const freeCount = floorTables.filter(t => getTableShiftStatus(t.id) === 'free').length;
-      const seatedCount = floorTables.filter(t => getTableShiftStatus(t.id) === 'seated').length;
-      const reservedCount = floorTables.filter(t => getTableShiftStatus(t.id) === 'reserved').length;
+      const seatedCount = floorTables.filter(t => ['seated','turnover'].includes(getTableShiftStatus(t.id))).length;
+      const reservedCount = floorTables.filter(t => ['reserved','turnover-reserved'].includes(getTableShiftStatus(t.id))).length;
       document.getElementById('stats').innerHTML = `
         <div class="stat"><div class="k">Tische im Raum / Keller</div><div class="v">${floorTables.length} <span style="font-size:12px;color:var(--muted)">(+${kellerFree} K)</span></div></div>
         <div class="stat"><div class="k">Frei</div><div class="v" style="color:#4ade80">${freeCount}</div></div>
@@ -1116,12 +1317,15 @@
       });
 
       state.tables.forEach(t => {
+        const tBookings = getTableShiftBookings(t.id, editingBookingId);
         const st = getTableShiftStatus(t.id, editingBookingId);
         const isPicked = pickedTableIds.includes(t.id);
         const el = document.createElement('div');
         el.className = `table-node st-${st} ${t.zone === 'keller' ? 'keller' : ''} ${selectedTableId === t.id ? 'selected' : ''} ${isPicked ? 'picked' : ''}`;
         el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.width = t.w + 'px'; el.style.height = t.h + 'px';
-        el.innerHTML = `<span>${t.label}</span><small>${t.seats}P</small>`;
+        const badgeHtml = tBookings.length >= 2 ? `<span class="turnover-badge">${tBookings.length}x</span>` : '';
+        const hintHtml = tBookings.length >= 2 ? `<span class="table-time-hint">${tBookings[0].time}→${tBookings[1].time}</span>` : '';
+        el.innerHTML = `${badgeHtml}<span>${t.label}</span><small>${t.seats}P</small>${hintHtml}`;
 
         el.onpointerdown = (e) => {
           if (drawZoneMode) return; e.stopPropagation();
@@ -1160,19 +1364,35 @@
         list.innerHTML = items.map(b => {
           const cleanPhone = sanitizePhoneValue(b.phone); const telHref = cleanPhone ? `tel:${cleanPhone}` : '';
           const phoneHtml = b.phone
-            ? `<div class="sub" style="margin-top:3px;">📞 <a class="phone-link" href="${telHref}">${b.phone}</a></div>`
+            ? `<div class="sub" style="margin-top:4px;">📞 <a class="phone-link" href="${telHref}">${b.phone}</a></div>`
             : '';
+          const tableLabels = b.tableIds.map(id => labelMap[id] || id).join(', ');
+          const isTurnover = b.tableIds.some(tid => getTableShiftBookings(tid).length >= 2);
+          const turnoverBadge = isTurnover ? `<span class="badge turnover">Durchlauf</span>` : '';
+          const timeRange = b.endTime ? `${b.time}–${b.endTime}` : b.time;
+          const isSeated = b.status === 'seated';
           return `
-            <div class="booking-item ${editingBookingId === b.id ? 'editing' : ''}">
-              <div class="booking-top">
-                <span>${b.time} • ${b.name} (${b.guests}P)</span>
-                <span class="badge ${b.status}">${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span>
+            <div class="booking-item ${editingBookingId === b.id ? 'editing' : ''} ${isSeated ? 'is-seated' : ''} ${isTurnover ? 'is-turnover' : ''}">
+              <div class="booking-main-row">
+                <div class="booking-info">
+                  <div class="booking-top" style="justify-content:flex-start; flex-wrap:wrap;">
+                    <span style="font-size:15px;">${timeRange} • ${b.name} (${b.guests}P)</span>
+                    <span class="badge ${b.status}">${isSeated ? 'Besetzt' : 'Reserviert'}</span>
+                    ${turnoverBadge}
+                  </div>
+                  ${phoneHtml}
+                  <div class="booking-table-highlight ${isTurnover ? 'turnover-hl' : ''}">
+                    <span class="lbl">Tisch</span>
+                    <span>${tableLabels}</span>
+                  </div>
+                </div>
+                <div class="checkin-box ${isSeated ? 'checked' : ''}" onclick="toggleSeated('${b.id}')" title="Antippen, um Ankunft zu markieren">
+                  <input type="checkbox" ${isSeated ? 'checked' : ''} tabindex="-1" />
+                  <span class="checkin-label">${isSeated ? 'Angekommen' : 'Eingetroffen?'}</span>
+                </div>
               </div>
-              ${phoneHtml}
-              <div class="sub" style="margin-top:4px;">Tische: <b>${b.tableIds.map(id => labelMap[id] || id).join(', ')}</b></div>
-              <div class="booking-actions">
+              <div class="booking-actions-bar">
                 <button class="warn" onclick="startEditBooking('${b.id}')">✏️ Tisch / Daten ändern</button>
-                <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Auf Reserviert setzen' : 'Gast eingetroffen'}</button>
                 <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
               </div>
             </div>

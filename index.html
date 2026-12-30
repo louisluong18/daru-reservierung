@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Reservierung — Raumplan v16</title>
+  <title>Reservierung — Raumplan v17 (2 Tabs)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,7 +13,6 @@
       --muted: #94a3b8;
       --border: #334155;
       --free: #16a34a;
-      --temp: #d97706;
       --seated: #dc2626;
       --reserved: #7c3aed;
       --accent: #38bdf8;
@@ -50,20 +49,43 @@
     }
     button { cursor: pointer; }
     button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
-    button.active { outline: 2px solid var(--accent); }
+    button.active { outline: 2px solid var(--accent); background: #0c4a6e; border-color: var(--accent); }
     button.danger { background: #7f1d1d; border-color: #991b1b; }
 
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 350px;
-      gap: 12px;
-      padding: 12px;
-      min-height: calc(100vh - 60px);
-      align-items: start;
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
     }
-    @media (max-width: 1120px) {
-      .layout { grid-template-columns: 1fr; }
+    .tab-btn {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px 10px 0 0;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      background: var(--panel-2);
+      color: var(--muted);
+      cursor: pointer;
     }
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--accent);
+      outline: none;
+      position: relative;
+      top: 1px;
+    }
+
+    .container {
+      padding: 12px 14px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
     .toolbar {
       display: flex;
@@ -80,6 +102,7 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+      justify-content: space-between;
     }
     .stats {
       display: grid;
@@ -106,16 +129,13 @@
       border-radius: 12px;
       overflow: hidden;
       width: 100%;
-      aspect-ratio: 1040 / 720;
       max-height: 76vh;
       display: flex;
       align-items: flex-start;
-      justify-content: flex-start;
+      justify-content: center;
     }
     .floor-scaler {
       position: relative;
-      width: 100%;
-      height: 100%;
       overflow: hidden;
     }
     .floor {
@@ -185,12 +205,8 @@
       border-radius: 4px;
       cursor: nwse-resize;
     }
-    body.edit-mode .zone-node.selected .resize-handle {
-      display: block;
-    }
-    body.edit-mode .zone-node {
-      cursor: move;
-    }
+    body.edit-mode .zone-node.selected .resize-handle { display: block; }
+    body.edit-mode .zone-node { cursor: move; }
 
     .draw-preview {
       position: absolute;
@@ -236,70 +252,95 @@
     .legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
 
-    .side { display: flex; flex-direction: column; gap: 10px; }
+    /* Tab 2 layout */
+    .tab2-grid {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .tab2-grid { grid-template-columns: 1fr; }
+    }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
     }
-    .card h2 { font-size: 14px; margin: 0 0 8px; }
-    .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
-    .form-row > * { flex: 1; min-width: 0; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .preset-row button { padding: 6px 8px; font-size: 11px; min-height: 32px; }
+    .card h2 { font-size: 15px; margin: 0 0 12px; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .form-row > div { flex: 1; min-width: 0; }
+    .form-row input, .form-row select { width: 100%; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .preset-row button { padding: 6px 9px; font-size: 12px; min-height: 32px; }
     .picked-box {
       border: 1px dashed #38bdf8;
       background: var(--panel-2);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       font-size: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       min-height: 44px;
     }
     .table-chip-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      max-height: 132px;
+      gap: 6px;
+      max-height: 190px;
       overflow: auto;
-      padding: 6px;
+      padding: 8px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       border-radius: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
     .chip {
-      padding: 5px 8px;
-      font-size: 11px;
-      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: #1e293b;
       color: #f8fafc;
       cursor: pointer;
-      min-height: 30px;
+      min-height: 34px;
     }
     .chip.picked { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
     .chip.busy { opacity: .45; }
+
     .booking-item {
       border: 1px solid var(--border);
       background: var(--panel-2);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
     }
-    .booking-top { display: flex; justify-content: space-between; font-weight: 700; }
-    .booking-actions { display: flex; gap: 6px; margin-top: 6px; }
-    .booking-actions button { padding: 4px 8px; font-size: 11px; min-height: 30px; }
-    .msg { font-size: 12px; color: #7dd3fc; min-height: 20px; }
+    .booking-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 8px; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.reserved { background: rgba(124,58,237,.25); color: #ddd6fe; border: 1px solid #7c3aed; }
+    .badge.seated { background: rgba(220,38,38,.25); color: #fecaca; border: 1px solid #dc2626; }
+    .booking-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .booking-actions button { padding: 5px 10px; font-size: 12px; min-height: 32px; }
+    .msg { font-size: 12px; color: #7dd3fc; min-height: 20px; margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Reservierung — Raumplan v16</h1>
-      <div class="sub">Automatische Skalierung für Desktop &amp; iPad • Reservierungen rechts sortiert (früh → spät)</div>
+      <h1>Reservierung — Raumplan v17</h1>
+      <div class="sub">2 Tabs: Raumplan (Übersicht) &amp; Reservierungsliste • Desktop &amp; iPad</div>
     </div>
     <div class="controls">
       <button id="btnShiftLunch" onclick="setShift('lunch')">Mittag (11:30–14:00)</button>
@@ -309,18 +350,29 @@
     </div>
   </header>
 
-  <div class="layout">
-    <main>
+  <nav class="tabs-bar">
+    <button id="tabBtnMap" class="tab-btn active" onclick="switchTab('map')">1. Raumplan</button>
+    <button id="tabBtnList" class="tab-btn" onclick="switchTab('list')">2. Reservierungen &amp; Eingabe</button>
+  </nav>
+
+  <div class="container">
+    <!-- TAB 1: RAUMPLAN -->
+    <section id="tabMap" class="tab-pane active">
+      <div class="stats" id="stats"></div>
+
       <div class="toolbar">
         <div class="toolbar-row">
-          <span class="sub" id="shiftLabel">Ansicht: <b>Abend (17:00–22:00)</b></span>
-          <span class="sub" id="editHint">• Tisch antippen, um ihn zur Auswahl hinzuzufügen/zu entfernen.</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <span class="sub" id="shiftLabel">Ansicht: <b>Abend (17:00–22:00)</b></span>
+            <span class="sub" id="editHint">• Tisch antippen, um ihn auszuwählen (sichtbar in Tab 2).</span>
+          </div>
+          <button class="primary" onclick="switchTab('list')">Zur Eingabe &amp; Liste →</button>
         </div>
 
-        <div id="editTools" style="display:none; flex-direction:column; gap:8px;">
-          <div class="toolbar-row">
+        <div id="editTools" style="display:none; flex-direction:column; gap:8px; margin-top:4px;">
+          <div class="toolbar-row" style="justify-content:flex-start;">
             <strong style="font-size:12px;">Tisch:</strong>
-            <input id="newLabel" placeholder="Tischnr. (z. B. K3)" style="width:125px;" />
+            <input id="newLabel" placeholder="Tischnr. (z. B. K3)" style="width:130px;" />
             <select id="newSeats">
               <option value="2">2er-Tisch (quadratisch)</option>
               <option value="4">4er-Tisch (rechteckig)</option>
@@ -330,9 +382,9 @@
             <button class="danger" onclick="deleteSelectedTable()">Tisch löschen</button>
           </div>
 
-          <div class="toolbar-row">
+          <div class="toolbar-row" style="justify-content:flex-start;">
             <strong style="font-size:12px;">Bereich:</strong>
-            <input id="zoneLabel" placeholder="Neuer Bereichsname" style="width:160px;" />
+            <input id="zoneLabel" placeholder="Neuer Bereichsname" style="width:165px;" />
             <select id="zoneStyle">
               <option value="solid">Durchgezogen (Bar / WC)</option>
               <option value="dashed">Gestrichelt (Keller / Lager)</option>
@@ -345,8 +397,6 @@
           </div>
         </div>
       </div>
-
-      <div class="stats" id="stats"></div>
 
       <div class="canvas-wrap" id="canvasWrap">
         <div class="floor-scaler" id="floorScaler">
@@ -363,50 +413,65 @@
         </div>
         <span class="sub" id="scaleInfo">Skalierung: 100%</span>
       </div>
-    </main>
+    </section>
 
-    <aside class="side">
-      <div class="card">
-        <h2>Reservierung &amp; Tischauswahl</h2>
-        <div class="form-row">
-          <input id="guestName" placeholder="Gastname (z. B. Marschall)" />
-          <input id="guestCount" type="number" min="1" max="60" value="14" />
-        </div>
-        <div class="form-row">
-          <select id="bookingTime"></select>
-          <select id="bookingStatus">
-            <option value="reserved">Reserviert</option>
-            <option value="seated">Sitzt bereits (Walk-in)</option>
-          </select>
+    <!-- TAB 2: LISTE & EINGABE -->
+    <section id="tabList" class="tab-pane">
+      <div class="tab2-grid">
+        <div class="card">
+          <h2>Neue Reservierung</h2>
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="guestName">Gastname</label>
+              <input id="guestName" placeholder="z. B. Marschall" />
+            </div>
+            <div>
+              <label class="field-label" for="guestCount">Personenanzahl</label>
+              <input id="guestCount" type="number" min="1" max="60" value="4" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="bookingTime">Uhrzeit</label>
+              <select id="bookingTime"></select>
+            </div>
+            <div>
+              <label class="field-label" for="bookingStatus">Status</label>
+              <select id="bookingStatus">
+                <option value="reserved">Reserviert</option>
+                <option value="seated">Sitzt bereits (Walk-in)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label">Schnellauswahl Kombination</label>
+          <div class="preset-row">
+            <button type="button" onclick="applyPreset(['4','6','7','8','K1'])">Gruppe 4–8 + K1</button>
+            <button type="button" onclick="applyPreset(['9','10','11','12','13','K2'])">Gruppe 9–13 + K2</button>
+            <button type="button" onclick="applyPreset(['4','6','7','8','K1','9','10','11','12','13','K2'])">Kombi 30 Pers.</button>
+            <button type="button" onclick="clearPicked()">Auswahl leeren</button>
+          </div>
+
+          <div class="picked-box" id="pickedSummary">Kein Tisch ausgewählt. Tippe auf die Chips unten oder wähle Tische im Tab „Raumplan“.</div>
+          <div class="table-chip-grid" id="tableChips"></div>
+
+          <button class="primary" style="width:100%;" onclick="saveManualBooking()">Auswahl speichern</button>
+          <div class="msg" id="assignMsg"></div>
         </div>
 
-        <div class="preset-row">
-          <button type="button" onclick="applyPreset(['4','6','7','8','K1'])">Gruppe 4–8 + K1</button>
-          <button type="button" onclick="applyPreset(['9','10','11','12','13','K2'])">Gruppe 9–13 + K2</button>
-          <button type="button" onclick="applyPreset(['4','6','7','8','K1','9','10','11','12','13','K2'])">Kombi 30 Pers.</button>
-          <button type="button" onclick="clearPicked()">Auswahl leeren</button>
+        <div class="card">
+          <h2>Reservierungen in dieser Schicht (früh → spät)</h2>
+          <div id="bookingList"></div>
         </div>
-
-        <div class="picked-box" id="pickedSummary">Kein Tisch ausgewählt. Tippe direkt auf einen Tisch im Plan oder auf die Chips unten.</div>
-        <div class="table-chip-grid" id="tableChips"></div>
-
-        <div class="form-row" style="margin-bottom:0;">
-          <button class="primary" onclick="saveManualBooking()">Auswahl speichern</button>
-        </div>
-        <div class="msg" id="assignMsg"></div>
       </div>
-
-      <div class="card">
-        <h2>Reservierungen in dieser Schicht (früh → spät)</h2>
-        <div id="bookingList"></div>
-      </div>
-    </aside>
+    </section>
   </div>
 
   <script>
     const BASE_W = 1040;
     const BASE_H = 720;
-    const STORAGE_KEY = 'daru_reservierung_v16';
+    const STORAGE_KEY = 'daru_reservierung_v17';
     const SHIFTS = {
       lunch: {
         label: 'Mittag (11:30–14:00)',
@@ -463,6 +528,7 @@
     }
 
     let state = loadState();
+    let currentTab = 'map';
     let currentScale = 1;
     let editMode = false;
     let drawZoneMode = false;
@@ -475,7 +541,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('daru_reservierung_v16') || localStorage.getItem('daru_reservierung_v15') || localStorage.getItem('daru_reservierung_v14');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tables) && Array.isArray(parsed.zones)) return parsed;
@@ -486,17 +552,28 @@
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabMap').classList.toggle('active', tab === 'map');
+      document.getElementById('tabList').classList.toggle('active', tab === 'list');
+      document.getElementById('tabBtnMap').classList.toggle('active', tab === 'map');
+      document.getElementById('tabBtnList').classList.toggle('active', tab === 'list');
+      if (tab === 'map') {
+        updateFloorScale();
+      }
+    }
+
     function updateFloorScale() {
       const wrap = document.getElementById('canvasWrap');
       const floor = document.getElementById('floor');
       const scaler = document.getElementById('floorScaler');
-      if (!wrap || !floor || !scaler) return;
+      if (!wrap || !floor || !scaler || currentTab !== 'map') return;
       const availW = wrap.clientWidth;
-      const availH = Math.max(260, window.innerHeight * 0.74);
+      const availH = Math.max(280, window.innerHeight * 0.72);
+      if (availW <= 0) return;
       const scale = Math.min(availW / BASE_W, availH / BASE_H, 1.35);
       currentScale = scale;
       wrap.style.height = Math.round(BASE_H * scale) + 'px';
-      wrap.style.aspectRatio = 'auto';
       scaler.style.width = Math.round(BASE_W * scale) + 'px';
       scaler.style.height = Math.round(BASE_H * scale) + 'px';
       floor.style.transform = `scale(${scale})`;
@@ -547,7 +624,8 @@
       document.getElementById('editTools').style.display = editMode ? 'flex' : 'none';
       document.getElementById('editHint').textContent = editMode
         ? '• Bearbeiten: Tische/Bereiche ziehen, Größe unten rechts ändern.'
-        : '• Tisch antippen, um ihn zur Auswahl hinzuzufügen/zu entfernen.';
+        : '• Tisch antippen, um ihn auszuwählen (sichtbar in Tab 2).';
+      if (editMode && currentTab !== 'map') switchTab('map');
       renderFloor();
     }
 
@@ -589,7 +667,7 @@
       const totalSeats = chosen.reduce((s, t) => s + t.seats, 0);
       document.getElementById('pickedSummary').innerHTML = chosen.length
         ? `Auswahl (<b>${chosen.length} Tische</b> • <b>${totalSeats} Plätze</b>): ${chosen.map(t => `<b>${t.label}</b>`).join(', ')}`
-        : 'Kein Tisch ausgewählt. Tippe direkt auf einen Tisch im Plan oder auf die Chips unten.';
+        : 'Kein Tisch ausgewählt. Tippe auf die Chips unten oder wähle Tische im Tab „Raumplan“.';
       const ordered = [...state.tables].sort((a, b) => a.label.localeCompare(b.label, 'de', { numeric: true }));
       document.getElementById('tableChips').innerHTML = ordered.map(t => {
         const isPicked = pickedTableIds.includes(t.id);
@@ -610,6 +688,7 @@
       state.bookings.push({ id: 'b-' + Date.now(), shift: state.shift, name, guests, time, status, tableIds: [...pickedTableIds] });
       saveState();
       msg.textContent = `Gespeichert: ${name} (${guests} Pers.) um ${time} → [${labels.join(', ')}]`;
+      document.getElementById('guestName').value = '';
       pickedTableIds = [];
       renderAll();
     }
@@ -804,8 +883,11 @@
       const labelMap = Object.fromEntries(state.tables.map(t => [t.id, t.label]));
       list.innerHTML = items.map(b => `
         <div class="booking-item">
-          <div class="booking-top"><span>${b.time} • ${b.name} (${b.guests}P)</span><span>${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span></div>
-          <div class="sub">Tische: ${b.tableIds.map(id => labelMap[id] || id).join(', ')}</div>
+          <div class="booking-top">
+            <span>${b.time} • ${b.name} (${b.guests}P)</span>
+            <span class="badge ${b.status}">${b.status === 'seated' ? 'Besetzt' : 'Reserviert'}</span>
+          </div>
+          <div class="sub" style="margin-top:4px;">Tische: ${b.tableIds.map(id => labelMap[id] || id).join(', ')}</div>
           <div class="booking-actions">
             <button onclick="toggleSeated('${b.id}')">${b.status === 'seated' ? 'Auf Reserviert setzen' : 'Gast eingetroffen'}</button>
             <button class="danger" onclick="removeBooking('${b.id}')">Löschen</button>
